@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+import os
+import sys
+
+# Installed: /usr/share/fingerprint-unlock; source checkout: the parent directory.
+_here = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+for _path in (os.path.join(_here, "share", "fingerprint-unlock"), _here):
+    if os.path.isdir(os.path.join(_path, "fingerprint_unlock")):
+        sys.path.insert(0, _path)
+        break
+
+from fingerprint_unlock.daemon import main  # noqa: E402
+
+sys.exit(main())

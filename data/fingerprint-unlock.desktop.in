@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fingerprint
+Comment=Enroll, test and manage fingerprints
+Exec=fingerprint-unlock
+Icon=auth-fingerprint-symbolic
+Terminal=false
+Categories=Settings;Security;
+Keywords=fingerprint;fprintd;unlock;
+StartupNotify=true

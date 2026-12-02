@@ -1,0 +1,29 @@
+Source: fingerprint-unlock
+Section: utils
+Priority: optional
+Maintainer: jvdm <jvdm@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), gettext, python3
+Standards-Version: 4.6.2
+Homepage: https://github.com/jsvdmeer/fingerprint-unlock
+Vcs-Git: https://github.com/jsvdmeer/fingerprint-unlock.git
+Rules-Requires-Root: no
+
+Package: fingerprint-unlock
+Architecture: all
+Depends: ${misc:Depends},
+         python3,
+         python3-gi,
+         gir1.2-gtk-3.0,
+         fprintd,
+         libpam-fprintd,
+         libpam-runtime
+Description: enroll, test and manage fingerprints; unlock the lock screen with a finger
+ A small GTK app to enroll fingerprints with step-by-step guidance, test how
+ well they are recognised and manage them, plus a per-user helper that unlocks
+ the screen locker (Cinnamon, MATE, Xfce and others) with a fingerprint as soon
+ as the screen is locked, without moving the mouse first.
+ .
+ It also offers a diagnostics mode with test series, an attempt log and a
+ shareable report, to help support new fingerprint sensors.
+ .
+ English and Dutch, following the system language.

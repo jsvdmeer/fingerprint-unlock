@@ -1,0 +1,12 @@
+[Unit]
+Description=Unlock the screen locker with a fingerprint
+Documentation=https://github.com/jsvdmeer/fingerprint-unlock
+After=dbus.socket
+
+[Service]
+ExecStart=/usr/bin/fingerprint-unlock-daemon
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

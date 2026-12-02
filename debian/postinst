@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    # Our PAM profile replaces fprintd's (Conflicts: fprintd): fingerprint for
+    # sudo and other prompts, but not on login and lock screens.
+    pam-auth-update --package
+    # Start the lock screen helper for every user (each user can switch it off
+    # in the app).
+    systemctl --global enable fingerprint-unlock-daemon.service >/dev/null 2>&1 || true
+fi
+#DEBHELPER#

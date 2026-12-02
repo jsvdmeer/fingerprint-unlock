@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    pam-auth-update --package --remove fingerprint-unlock
+    systemctl --global disable fingerprint-unlock-daemon.service >/dev/null 2>&1 || true
+fi
+#DEBHELPER#

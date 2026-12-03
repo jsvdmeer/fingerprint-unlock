@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gettext python3 python3-gi gir1.2-gtk-3.0 \
+            libpam0g-dev libsystemd-dev desktop-file-utils
+      - name: Build
+        run: make
+      - name: Unit tests
+        run: make check
+      - name: Check Python and desktop file
+        run: |
+          python3 -m py_compile fingerprint_unlock/*.py bin/* data/screensaver-hook/sitecustomize.py
+          desktop-file-validate build/fingerprint-unlock.desktop
+          sh -n debian/postinst debian/prerm debian/postrm data/cinnamon-screensaver-wrapper
+
+  package:
+    name: Debian package
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends devscripts equivs
+          sudo mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control
+      - name: Build package
+        run: |
+          dpkg-buildpackage -us -uc -b
+          mkdir -p dist && mv ../*.deb dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb

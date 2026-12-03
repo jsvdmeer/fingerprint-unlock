@@ -97,6 +97,7 @@ class Daemon:
         self.retry_ms = RETRY_MIN_MS
         self.last_error = None
         self.locked_hint = None     # last LockedHint sent to logind
+        self.stale_status = False   # VerifyStatus may still be another client's
 
         for name, path in SCREENSAVERS.items():
             self.session_bus.signal_subscribe(None, name, "ActiveChanged", path, None,
@@ -325,6 +326,10 @@ class Daemon:
             if not self.claimed:
                 self.fp.call_sync("Claim", GLib.Variant("(s)", ("",)))
                 self.claimed = True
+                # fprintd broadcasts VerifyStatus: ignore results of the previous
+                # owner's verify, already queued before our Claim reply.
+                self.stale_status = True
+                GLib.idle_add(self.clear_stale_status, priority=GLib.PRIORITY_LOW)
             self.fp.call_sync("VerifyStart", GLib.Variant("(s)", ("any",)))
             self.verifying = True
             self.set_state("listening")
@@ -340,6 +345,10 @@ class Daemon:
                 return
             self.schedule(self.retry_ms)
             self.retry_ms = min(self.retry_ms * 2, RETRY_MAX_MS)
+
+    def clear_stale_status(self):
+        self.stale_status = False
+        return False
 
     def stop(self):
         self.cancel_retry()
@@ -375,7 +384,7 @@ class Daemon:
             self.schedule(RETRY_MIN_MS)
 
     def on_verify_status(self, result, done):
-        if not self.verifying:
+        if not self.verifying or self.stale_status:
             return
         dbg("verify:", result, "done" if done else "")
         if result == "verify-match":

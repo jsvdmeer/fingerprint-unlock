@@ -285,6 +285,11 @@ claim_fingerprint (struct ctx *c)
 {
   if (call (c, "Claim", NULL, "s", c->user) < 0)
     return false;   /* e.g. in use by someone else */
+  /* fprintd broadcasts VerifyStatus: drop results of the previous owner's
+   * verify (e.g. the lock screen's match), queued before our Claim reply. */
+  c->listening = false;
+  while (sd_bus_process (c->bus, NULL) > 0)
+    ;
   if (call (c, "VerifyStart", NULL, "s", "any") < 0)
     {
       call (c, "Release", NULL, NULL);

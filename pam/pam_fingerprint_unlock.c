@@ -13,6 +13,9 @@
  * It does nothing (PAM_AUTHINFO_UNAVAIL, no prompt) for remote sessions, when
  * there is no sensor, no enrolled finger, or the sensor is in use.
  *
+ * While one of the user's sessions has logind's LockedHint set, the sensor is
+ * released for the lock screen and claimed again after unlocking.
+ *
  * Options: debug, max-tries=N (non-matching touches before the fingerprint
  * stops listening, default 5), timeout=N (seconds, 0 = no limit, default 0).
  *
@@ -29,6 +32,7 @@
 #include <libintl.h>
 #include <poll.h>
 #include <pthread.h>
+#include <pwd.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -52,6 +56,9 @@
 #define LOCALEDIR "/usr/share/locale"
 #endif
 #define CALL_TIMEOUT_USEC (10 * 1000 * 1000ULL)
+#define LOGIN_NAME "org.freedesktop.login1"
+#define RESUME_RETRY_USEC (1000 * 1000ULL)
+#define RESUME_MAX_TRIES 10
 
 #define _(s) dgettext (DOMAIN, s)
 
@@ -63,6 +70,9 @@ struct ctx
   bool          debug;
   int           max_tries;
   int           timeout_sec;
+  const char   *user;
+  uid_t         uids[2];        /* users whose lock state counts */
+  int           n_uids;
 
   /* fingerprint state, main thread only */
   bool          listening;
@@ -70,6 +80,12 @@ struct ctx
   bool          verify_done;
   bool          fprintd_gone;
   int           tries;
+
+  /* lock screen */
+  bool          check_lock;     /* logind properties changed */
+  bool          paused;         /* released for the lock screen */
+  uint64_t      resume_at;      /* retry claiming at this time, 0 = no */
+  int           resume_tries;
 
   /* password thread */
   pthread_t     thread;
@@ -178,7 +194,47 @@ on_owner_changed (sd_bus_message *m, void *data, sd_bus_error *ret_error)
   return 0;
 }
 
-/* Find the device, check there is an enrolled finger, claim and start. */
+static int
+on_login_props (sd_bus_message *m, void *data, sd_bus_error *ret_error)
+{
+  struct ctx *c = data;
+
+  (void) m;
+  (void) ret_error;
+  c->check_lock = true;
+  return 0;
+}
+
+/* Is one of the user's sessions locked (logind LockedHint)? */
+static bool
+session_locked (struct ctx *c)
+{
+  bool locked = false;
+
+  for (int u = 0; u < c->n_uids && !locked; u++)
+    {
+      char **sessions = NULL;
+      int n = sd_uid_get_sessions (c->uids[u], 0, &sessions);
+
+      for (int i = 0; i < n && !locked; i++)
+        {
+          char *path = NULL;
+          int hint = 0;
+
+          if (sd_bus_path_encode ("/org/freedesktop/login1/session", sessions[i], &path) >= 0 &&
+              sd_bus_get_property_trivial (c->bus, LOGIN_NAME, path, LOGIN_NAME ".Session",
+                                           "LockedHint", NULL, 'b', &hint) >= 0 && hint)
+            locked = true;
+          free (path);
+        }
+      for (int i = 0; i < n; i++)
+        free (sessions[i]);
+      free (sessions);
+    }
+  return locked;
+}
+
+/* Find the device and check there is an enrolled finger. */
 static bool
 start_fingerprint (struct ctx *c, const char *user)
 {
@@ -218,15 +274,24 @@ start_fingerprint (struct ctx *c, const char *user)
                        on_verify_status, c);
   sd_bus_match_signal (c->bus, NULL, "org.freedesktop.DBus", "/org/freedesktop/DBus",
                        "org.freedesktop.DBus", "NameOwnerChanged", on_owner_changed, c);
+  sd_bus_match_signal (c->bus, NULL, LOGIN_NAME, NULL, "org.freedesktop.DBus.Properties",
+                       "PropertiesChanged", on_login_props, c);
+  return true;
+}
 
-  if (call (c, "Claim", NULL, "s", user) < 0)
-    return false;   /* e.g. in use by someone else: plain password */
+/* Claim the sensor and start listening. */
+static bool
+claim_fingerprint (struct ctx *c)
+{
+  if (call (c, "Claim", NULL, "s", c->user) < 0)
+    return false;   /* e.g. in use by someone else */
   if (call (c, "VerifyStart", NULL, "s", "any") < 0)
     {
       call (c, "Release", NULL, NULL);
       return false;
     }
   c->listening = true;
+  c->verify_done = false;
   return true;
 }
 
@@ -287,7 +352,45 @@ wait_loop (struct ctx *c)
       if (c->matched)
         return;
       if (c->fprintd_gone)
-        c->listening = false;
+        c->listening = c->paused = false;
+
+      if (c->check_lock && !c->fprintd_gone)
+        {
+          bool locked = session_locked (c);
+
+          c->check_lock = false;
+          if (locked && c->listening)
+            {
+              D (c, "screen locked: releasing the sensor");
+              call (c, "VerifyStop", NULL, NULL);
+              call (c, "Release", NULL, NULL);
+              c->listening = false;
+              c->paused = true;
+              c->resume_at = 0;
+            }
+          else if (!locked && c->paused && !c->resume_at)
+            {
+              c->resume_at = now_usec ();
+              c->resume_tries = 0;
+            }
+        }
+      if (c->paused && c->resume_at && now_usec () >= c->resume_at)
+        {
+          if (claim_fingerprint (c))
+            {
+              D (c, "screen unlocked: listening again");
+              c->paused = false;
+              c->resume_at = 0;
+            }
+          else if (++c->resume_tries < RESUME_MAX_TRIES)
+            c->resume_at = now_usec () + RESUME_RETRY_USEC;
+          else
+            {
+              D (c, "could not claim the sensor again; waiting for the password");
+              c->paused = false;
+              c->resume_at = 0;
+            }
+        }
       if (c->listening && c->verify_done)
         {
           /* A non-matching touch (or an error): try again a few times. */
@@ -305,7 +408,7 @@ wait_loop (struct ctx *c)
 
       fds[0].fd = c->wake[0];
       fds[0].events = POLLIN;
-      if (c->listening)
+      if (c->listening || c->paused)
         {
           fds[1].fd = sd_bus_get_fd (c->bus);
           fds[1].events = sd_bus_get_events (c->bus);
@@ -314,6 +417,12 @@ wait_loop (struct ctx *c)
             {
               uint64_t now = now_usec ();
               ms = bus_timeout > now ? (int) ((bus_timeout - now + 999) / 1000) : 0;
+            }
+          if (c->resume_at)
+            {
+              uint64_t now = now_usec ();
+              int wait = c->resume_at > now ? (int) ((c->resume_at - now + 999) / 1000) : 0;
+              ms = ms < 0 ? wait : (ms < wait ? ms : wait);
             }
         }
       if (deadline)
@@ -362,8 +471,22 @@ pam_sm_authenticate (pam_handle_t *pamh, int flags, int argc, const char **argv)
       D (&c, "remote session, not using the fingerprint");
       return PAM_AUTHINFO_UNAVAIL;
     }
+  c.user = user;
+  c.uids[c.n_uids++] = getuid ();
+  {
+    struct passwd *pw = getpwnam (user);
+    if (pw && pw->pw_uid != getuid ())
+      c.uids[c.n_uids++] = pw->pw_uid;
+  }
   if (!start_fingerprint (&c, user))
     goto out;
+  if (session_locked (&c))
+    {
+      D (&c, "screen locked: waiting for the unlock before listening");
+      c.paused = true;
+    }
+  else if (!claim_fingerprint (&c))
+    goto out;   /* in use by someone else: plain password */
 
   /* The terminal state, to restore it if a terminal prompt gets cancelled. */
   tty = open ("/dev/tty", O_RDWR | O_NOCTTY | O_CLOEXEC);

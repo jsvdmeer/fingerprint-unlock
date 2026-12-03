@@ -54,6 +54,7 @@ INTROSPECTION = """
 RETRY_MIN_MS = 2000
 RETRY_MAX_MS = 30000
 RESTART_MS = 300
+IN_USE_RETRY_MS = 1000
 AFTER_UNLOCK_MS = 2000
 
 debug = False
@@ -95,6 +96,7 @@ class Daemon:
         self.retry_id = 0
         self.retry_ms = RETRY_MIN_MS
         self.last_error = None
+        self.locked_hint = None     # last LockedHint sent to logind
 
         for name, path in SCREENSAVERS.items():
             self.session_bus.signal_subscribe(None, name, "ActiveChanged", path, None,
@@ -162,7 +164,30 @@ class Daemon:
         return (self.settings.get_bool("lockscreen", "enabled") and self.active
                 and not self.sleeping and self.locked())
 
+    def sync_locked_hint(self):
+        """Publish the lock state as logind's LockedHint (cinnamon-screensaver
+        does not); the PAM module releases the sensor while it is set."""
+        locked = self.locked()
+        if not self.session or locked == self.locked_hint:
+            return
+        try:
+            self.system.call_sync(LOGIN, self.session, LOGIN + ".Session", "SetLockedHint",
+                                  GLib.Variant("(b)", (locked,)), None,
+                                  Gio.DBusCallFlags.NONE, 5000, None)
+            self.locked_hint = locked
+            dbg("LockedHint:", locked)
+        except GLib.Error as e:
+            dbg("SetLockedHint failed:", e.message)
+
     def update(self):
+        # Set LockedHint before claiming, clear it after releasing.
+        if self.locked():
+            self.sync_locked_hint()
+        self.update_listening()
+        if not self.locked():
+            self.sync_locked_hint()
+
+    def update_listening(self):
         if self.unlocking:
             return
         want = self.wanted()
@@ -203,6 +228,7 @@ class Daemon:
         if path != self.session:
             dbg("session:", path)
             self.session = path
+            self.locked_hint = None
         try:
             self.active = bool(path) and bool(self.get_prop(path, LOGIN + ".Session", "Active"))
         except GLib.Error as e:
@@ -308,6 +334,10 @@ class Daemon:
                 log("sensor not available:", e.message)
                 self.last_error = e.message
             self.release()
+            if Gio.DBusError.get_remote_error(e) == "net.reactivated.Fprint.Error.AlreadyInUse":
+                # A password prompt holds the sensor; it lets go on LockedHint.
+                self.schedule(IN_USE_RETRY_MS)
+                return
             self.schedule(self.retry_ms)
             self.retry_ms = min(self.retry_ms * 2, RETRY_MAX_MS)
 

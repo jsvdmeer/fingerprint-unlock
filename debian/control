@@ -1,7 +1,7 @@
 Source: fingerprint-unlock
 Section: utils
 Priority: optional
-Maintainer: jvdm <jvdm@users.noreply.github.com>
+Maintainer: Johan van der Meer <johan01.meer@protonmail.com>
 Build-Depends: debhelper-compat (= 13), gettext, python3, python3-gi,
                libpam0g-dev, libsystemd-dev
 Standards-Version: 4.6.2

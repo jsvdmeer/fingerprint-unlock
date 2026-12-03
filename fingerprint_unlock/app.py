@@ -34,14 +34,15 @@ FINGER_NAMES = {
     "left-little-finger": N_("Left little finger"),
 }
 
-# Where to put the finger at each enroll stage, so the whole finger is covered.
+# Where to put the finger at each enroll stage: around the usual spot, since
+# the small sensor matches best where the finger normally lands. Not higher:
+# the sensor cannot read the fingertip.
 PLACES = [
-    N_("Place your finger in the middle"), N_("Place your finger a bit higher"),
-    N_("Place your finger a bit lower"), N_("Place the left side of your finger"),
-    N_("Place the right side of your finger"), N_("Place the tip of your finger"),
-    N_("Place your finger turned a bit to the left"),
-    N_("Place your finger turned a bit to the right"),
-    N_("Place your finger flat and firmly"), N_("Place the upper part of your fingertip"),
+    N_("Place your finger as you normally would"), N_("Place your finger a little lower"),
+    N_("Place your finger as you normally would"), N_("Place your finger a little to the left"),
+    N_("Place your finger as you normally would"), N_("Place your finger a little to the right"),
+    N_("Place your finger turned slightly to the left"),
+    N_("Place your finger turned slightly to the right"),
 ]
 
 ENROLL_MSG = {
@@ -802,9 +803,9 @@ class Window(Gtk.ApplicationWindow):
             self.enroll_msg.set_text(self.sensor_label.get_text())
             return
         self.enroll_msg.set_text(i18n.ngettext(
-            "You will place your finger %(n)d time, each time on a slightly different spot.",
-            "You will place your finger %(n)d times, each time on a slightly different spot. "
-            "The more of your finger the sensor sees, the better it recognizes you later.",
+            "You will place your finger %(n)d time, the way you normally would.",
+            "You will place your finger %(n)d times, the way you normally would, "
+            "shifting it a little now and then.",
             self.stages) % {"n": self.stages})
 
     def on_enroll_clicked(self, _button):

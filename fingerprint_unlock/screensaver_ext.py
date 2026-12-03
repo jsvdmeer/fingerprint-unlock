@@ -38,6 +38,7 @@ def _make_indicator_class():
         "match": _("Recognized"),
         "no-match": _("Not recognized, try again"),
         "retry": _("Could not read that, please try again"),
+        "locked-out": _("Too many attempts, use your password"),
     }
 
     class Indicator(Gtk.Box):
@@ -163,6 +164,8 @@ def _make_indicator_class():
                     color, alpha = (green, 1.0) if filled else (base, 0.3)
                 elif state in ("no-match", "retry"):
                     color, alpha = red, 0.9
+                elif state == "locked-out":
+                    color, alpha = base, 0.2
                 else:   # listening: slow breathing
                     color = base
                     alpha = 0.35 + 0.2 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / 2.6))

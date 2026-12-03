@@ -1,3 +1,11 @@
+fingerprint-unlock (0.4.0) noble; urgency=medium
+
+  * Lock screen: after 5 non-matching touches, password only until the
+    next lock.
+  * Enrollment asks to place the finger as usual, with small shifts.
+
+ -- Johan van der Meer <johan01.meer@protonmail.com>  Thu, 03 Dec 2026 13:03:06 -0500
+
 fingerprint-unlock (0.3.4) noble; urgency=medium
 
   * Ignore VerifyStatus results of the previous sensor owner after

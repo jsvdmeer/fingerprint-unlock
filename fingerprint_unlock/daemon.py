@@ -49,13 +49,15 @@ INTROSPECTION = """
   </interface>
 </node>
 """
-# States: off, listening, scanning (finger on the sensor), match, no-match, retry.
+# States: off, listening, scanning (finger on the sensor), match, no-match, retry,
+# locked-out (too many failed attempts: password only until the next lock).
 
 RETRY_MIN_MS = 2000
 RETRY_MAX_MS = 30000
 RESTART_MS = 300
 IN_USE_RETRY_MS = 1000
 AFTER_UNLOCK_MS = 2000
+MAX_FAILED = 5              # non-matching touches per lock
 
 debug = False
 _settings_debug = False
@@ -98,6 +100,7 @@ class Daemon:
         self.last_error = None
         self.locked_hint = None     # last LockedHint sent to logind
         self.stale_status = False   # VerifyStatus may still be another client's
+        self.failed = 0             # non-matching touches since the screen locked
 
         for name, path in SCREENSAVERS.items():
             self.session_bus.signal_subscribe(None, name, "ActiveChanged", path, None,
@@ -163,7 +166,7 @@ class Daemon:
 
     def wanted(self):
         return (self.settings.get_bool("lockscreen", "enabled") and self.active
-                and not self.sleeping and self.locked())
+                and not self.sleeping and self.locked() and self.failed < MAX_FAILED)
 
     def sync_locked_hint(self):
         """Publish the lock state as logind's LockedHint (cinnamon-screensaver
@@ -181,6 +184,8 @@ class Daemon:
             dbg("SetLockedHint failed:", e.message)
 
     def update(self):
+        if not self.locked():
+            self.failed = 0
         # Set LockedHint before claiming, clear it after releasing.
         if self.locked():
             self.sync_locked_hint()
@@ -355,8 +360,9 @@ class Daemon:
         self.release()
         self.retry_ms = RETRY_MIN_MS
         self.last_error = None
-        if not self.unlocking:
-            self.set_state("off")
+        if self.unlocking:
+            return
+        self.set_state("locked-out" if self.locked() and self.failed >= MAX_FAILED else "off")
 
     def release(self):
         if self.verifying:
@@ -402,6 +408,12 @@ class Daemon:
             return
         if result == "verify-no-match":
             self.set_state("no-match")
+            self.failed += 1
+            if self.failed >= MAX_FAILED:
+                log("%d failed attempts: password only until the next lock" % self.failed)
+                settings.log_attempt("lockscreen", result)
+                self.stop()
+                return
         elif not done:
             self.set_state("retry")
         if not done:

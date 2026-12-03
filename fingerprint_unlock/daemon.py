@@ -38,6 +38,20 @@ SCREENSAVERS = {
     "org.xfce.ScreenSaver": "/org/xfce/ScreenSaver",
 }
 
+# Session bus interface for the lock screen indicator.
+BUS_NAME = "io.github.FingerprintUnlock"
+BUS_PATH = "/io/github/FingerprintUnlock"
+INTROSPECTION = """
+<node>
+  <interface name="io.github.FingerprintUnlock">
+    <method name="GetState"><arg type="s" name="state" direction="out"/></method>
+    <signal name="StateChanged"><arg type="s" name="state"/></signal>
+  </interface>
+</node>
+"""
+# States: off, listening, scanning (finger on the sensor), match, no-match, retry.
+
+UNLOCK_DELAY_MS = 700   # let the "recognized" animation show before unlocking
 RETRY_MIN_MS = 2000
 RETRY_MAX_MS = 30000
 RESTART_MS = 300
@@ -62,7 +76,15 @@ class Daemon:
         self.session_bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.fp = fprint.Fprint(on_owner_changed=self.on_fprintd_restarted)
         self.fp.on("VerifyStatus", self.on_verify_status)
+        self.fp.on("FingerPresent", self.on_finger_present)
         self.settings = settings.Settings()
+        self.state = "off"
+        self.unlocking = False
+        node = Gio.DBusNodeInfo.new_for_xml(INTROSPECTION)
+        self.session_bus.register_object(BUS_PATH, node.interfaces[0], self.on_method_call,
+                                         None, None)
+        Gio.bus_own_name_on_connection(self.session_bus, BUS_NAME,
+                                       Gio.BusNameOwnerFlags.NONE, None, None)
 
         self.saver_owner = {}       # screensaver name -> unique bus name
         self.saver_locked = {}      # screensaver name -> bool
@@ -100,6 +122,38 @@ class Daemon:
         self.on_settings_changed()
         self.find_session()
 
+    # -- indicator --------------------------------------------------------
+
+    def on_method_call(self, _conn, _sender, _path, _iface, method, _params, invocation):
+        if method == "GetState":
+            invocation.return_value(GLib.Variant("(s)", (self.state,)))
+        else:
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", method)
+
+    def set_state(self, state):
+        if state == self.state:
+            return
+        dbg("state:", state)
+        self.state = state
+        self.session_bus.emit_signal(None, BUS_PATH, BUS_NAME, "StateChanged",
+                                     GLib.Variant("(s)", (state,)))
+
+    def wake_locker(self):
+        """Show the unlock dialog, so the indicator can be seen."""
+        for name, owner in self.saver_owner.items():
+            if self.saver_locked.get(name):
+                self.session_bus.call(owner, SCREENSAVERS[name], name, "SimulateUserActivity",
+                                      None, None, Gio.DBusCallFlags.NONE, 2000, None, None)
+
+    def on_finger_present(self, present):
+        if not self.verifying:
+            return
+        if present:
+            self.wake_locker()
+            self.set_state("scanning")
+        elif self.state == "scanning":
+            self.set_state("listening")
+
     # -- state ------------------------------------------------------------
 
     def locked(self):
@@ -110,6 +164,8 @@ class Daemon:
                 and not self.sleeping and self.locked())
 
     def update(self):
+        if self.unlocking:
+            return
         want = self.wanted()
         dbg("update: enabled=%s active=%s sleeping=%s locked=%s -> listen=%s" % (
             self.settings.get_bool("lockscreen", "enabled"), self.active, self.sleeping,
@@ -177,6 +233,7 @@ class Daemon:
             self.schedule(RETRY_MIN_MS)
 
     def unlock(self):
+        self.unlocking = False
         try:
             self.system.call_sync(LOGIN, self.session, LOGIN + ".Session", "Unlock", None, None,
                                   Gio.DBusCallFlags.NONE, 5000, None)
@@ -186,6 +243,7 @@ class Daemon:
             log("unlock failed:", e.message)
         # If the locker ignored the request, keep listening.
         self.schedule(AFTER_UNLOCK_MS)
+        return False
 
     # -- screen lockers ---------------------------------------------------
 
@@ -246,6 +304,7 @@ class Daemon:
             self.verifying = True
             self.retry_ms = RETRY_MIN_MS
             self.last_error = None
+            self.set_state("listening")
             log("sensor listening")
         except GLib.Error as e:
             if e.message != self.last_error:
@@ -258,6 +317,8 @@ class Daemon:
     def stop(self):
         self.cancel_retry()
         self.release()
+        if not self.unlocking:
+            self.set_state("off")
 
     def release(self):
         if self.verifying:
@@ -289,9 +350,17 @@ class Daemon:
             return
         dbg("verify:", result, "done" if done else "")
         if result == "verify-match":
+            # Show "recognized" for a moment, then unlock.
+            self.unlocking = True
             self.stop()
-            self.unlock()
+            self.wake_locker()
+            self.set_state("match")
+            GLib.timeout_add(UNLOCK_DELAY_MS, self.unlock)
             return
+        if result == "verify-no-match":
+            self.set_state("no-match")
+        elif not done:
+            self.set_state("retry")
         if not done:
             return
         self.verifying = False

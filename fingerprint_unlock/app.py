@@ -235,6 +235,7 @@ class Window(Gtk.ApplicationWindow):
 
         self.fp.on("EnrollStatus", self.on_enroll_status)
         self.fp.on("VerifyStatus", self.on_verify_status)
+        self.fp.on("FingerPresent", self.on_finger_present)
         self.connect("delete-event", self.on_close)
         self.connect("key-press-event", self.on_key)
         self.show_all()
@@ -680,6 +681,11 @@ class Window(Gtk.ApplicationWindow):
     def on_started(self, token, error):
         if error and token == self.token:
             self.action_failed(short_error(error))
+
+    def on_finger_present(self, present):
+        if self.busy == "verify" and present:
+            self.test_msg.set_text(_("Reading your fingerprint…"))
+            self.test_art.set_progress(0.5)
 
     def on_verify_status(self, result, done):
         if self.busy != "verify":

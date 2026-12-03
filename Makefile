@@ -52,6 +52,8 @@ install: all
 	install -D -m 0644 build/fingerprint-unlock.desktop $(DESTDIR)$(PREFIX)/share/applications/io.github.fingerprint_unlock.desktop
 	install -D -m 0644 data/fingerprint-unlock-daemon.service $(DESTDIR)$(PREFIX)/lib/systemd/user/fingerprint-unlock-daemon.service
 	install -D -m 0644 data/fingerprint-unlock.pam-config $(DESTDIR)$(PREFIX)/share/pam-configs/fingerprint-unlock
+	install -D -m 0644 data/screensaver-hook/sitecustomize.py $(DESTDIR)$(PKGDIR)/screensaver-hook/sitecustomize.py
+	install -D -m 0755 data/cinnamon-screensaver-wrapper $(DESTDIR)$(PREFIX)/libexec/fingerprint-unlock/cinnamon-screensaver
 	install -D -m 0755 data/fingerprint-unlock.sleep $(DESTDIR)$(PREFIX)/lib/systemd/system-sleep/fingerprint-unlock
 	install -D -m 0644 build/pam_fingerprint_unlock.so $(DESTDIR)$(SECURITYDIR)/pam_fingerprint_unlock.so
 	for l in $(LANGS); do install -D -m 0644 build/locale/$$l/LC_MESSAGES/fingerprint-unlock.mo \

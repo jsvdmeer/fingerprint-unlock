@@ -1,8 +1,17 @@
 #!/bin/sh
 set -e
 STATE=/var/lib/fingerprint-unlock
+SS=/usr/bin/cinnamon-screensaver
+WRAPPER=/usr/libexec/fingerprint-unlock/cinnamon-screensaver
 
 if [ "$1" = "remove" ]; then
+    if [ "$(dpkg-divert --listpackage "$SS")" = "fingerprint-unlock" ]; then
+        if [ -L "$SS" ] && [ "$(readlink "$SS")" = "$WRAPPER" ]; then
+            rm -f "$SS"
+        fi
+        dpkg-divert --package fingerprint-unlock --remove --rename \
+            --divert "$SS.distrib" "$SS"
+    fi
     if [ -e "$STATE/fprintd-was-enabled" ] && [ -e /usr/share/pam-configs/fprintd ]; then
         pam-auth-update --package --remove fingerprint-unlock --enable fprintd
     else

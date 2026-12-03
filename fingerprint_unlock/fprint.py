@@ -22,6 +22,8 @@ class Fprint:
         self.on_owner_changed = on_owner_changed
         self.bus.signal_subscribe(NAME, DEVICE, None, None, None,
                                   Gio.DBusSignalFlags.NONE, self._on_signal)
+        self.bus.signal_subscribe(NAME, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                  None, DEVICE, Gio.DBusSignalFlags.NONE, self._on_props)
         # fprintd is started on demand and exits when idle; follow its owner.
         self.watch = Gio.bus_watch_name_on_connection(
             self.bus, NAME, Gio.BusNameWatcherFlags.NONE,
@@ -102,6 +104,16 @@ class Fprint:
     def on(self, signal, handler):
         """handler(*args) for VerifyStatus / EnrollStatus of our device."""
         self.handlers[signal] = handler
+
+    def _on_props(self, _conn, sender, path, _iface, _signal, params):
+        """Calls handler "FingerPresent"(bool) when the device reports it."""
+        if sender != self.owner or path != self.path or "FingerPresent" not in self.handlers:
+            return
+        if params.get_type_string() != "(sa{sv}as)":
+            return
+        _name, changed, _invalidated = params.unpack()
+        if "finger-present" in changed:
+            self.handlers["FingerPresent"](bool(changed["finger-present"]))
 
     def _on_signal(self, _conn, sender, path, _iface, signal, params):
         if sender != self.owner or path != self.path or signal not in self.handlers:

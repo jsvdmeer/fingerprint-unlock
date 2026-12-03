@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:32-0500\n"
+"POT-Creation-Date: 2026-12-02 22:50-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -99,6 +99,7 @@ msgid "Place the upper part of your fingertip"
 msgstr ""
 
 #: fingerprint_unlock/app.py:48 fingerprint_unlock/app.py:59
+#: fingerprint_unlock/screensaver_ext.py:40
 msgid "Could not read that, please try again"
 msgstr ""
 
@@ -482,7 +483,7 @@ msgstr ""
 msgid "Correctly not recognized"
 msgstr ""
 
-#: fingerprint_unlock/app.py:704
+#: fingerprint_unlock/app.py:704 fingerprint_unlock/screensaver_ext.py:38
 msgid "Recognized"
 msgstr ""
 
@@ -639,6 +640,18 @@ msgstr ""
 
 #: fingerprint_unlock/diagnostics.py:35
 msgid "Lock screen helper"
+msgstr ""
+
+#: fingerprint_unlock/screensaver_ext.py:36
+msgid "Fingerprint or password"
+msgstr ""
+
+#: fingerprint_unlock/screensaver_ext.py:37
+msgid "Reading your fingerprint…"
+msgstr ""
+
+#: fingerprint_unlock/screensaver_ext.py:39
+msgid "Not recognized, try again"
 msgstr ""
 
 #: pam/pam_fingerprint_unlock.c:254

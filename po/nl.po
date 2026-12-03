@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fingerprint-unlock\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:32-0500\n"
+"POT-Creation-Date: 2026-12-02 22:50-0500\n"
 "PO-Revision-Date: 2026-12-02 19:00+0100\n"
 "Last-Translator: jvdm\n"
 "Language-Team: Dutch\n"
@@ -93,6 +93,7 @@ msgid "Place the upper part of your fingertip"
 msgstr "Leg het bovenste deel van je vingertop neer"
 
 #: fingerprint_unlock/app.py:48 fingerprint_unlock/app.py:59
+#: fingerprint_unlock/screensaver_ext.py:40
 msgid "Could not read that, please try again"
 msgstr "Niet goed gelezen, probeer het opnieuw"
 
@@ -491,7 +492,7 @@ msgstr "Ten onrechte herkend"
 msgid "Correctly not recognized"
 msgstr "Terecht niet herkend"
 
-#: fingerprint_unlock/app.py:704
+#: fingerprint_unlock/app.py:704 fingerprint_unlock/screensaver_ext.py:38
 msgid "Recognized"
 msgstr "Herkend"
 
@@ -653,6 +654,18 @@ msgstr "USB-sensoren"
 #: fingerprint_unlock/diagnostics.py:35
 msgid "Lock screen helper"
 msgstr "Vergrendelhulp"
+
+#: fingerprint_unlock/screensaver_ext.py:36
+msgid "Fingerprint or password"
+msgstr "Vingerafdruk of wachtwoord"
+
+#: fingerprint_unlock/screensaver_ext.py:37
+msgid "Reading your fingerprint…"
+msgstr "Vingerafdruk lezen…"
+
+#: fingerprint_unlock/screensaver_ext.py:39
+msgid "Not recognized, try again"
+msgstr "Niet herkend, probeer het opnieuw"
 
 #: pam/pam_fingerprint_unlock.c:254
 msgid "Password or fingerprint: "

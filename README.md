@@ -73,6 +73,21 @@ in use. After resume from suspend fprintd is restarted
 (`/usr/lib/systemd/system-sleep/fingerprint-unlock`), because USB sensors are
 reset during suspend and fprintd can otherwise keep them marked as open.
 
+## Lock screen indicator
+
+On Cinnamon the unlock dialog shows an animated fingerprint with "Fingerprint
+or password": it breathes while listening, lights up while your finger is
+read, turns green with a check mark when recognized (the screen unlocks a
+moment later) and red when not. Touching the sensor while the lock screen is
+dark wakes the dialog.
+
+This works by starting cinnamon-screensaver through a small wrapper
+(`dpkg-divert` of `/usr/bin/cinnamon-screensaver`) that loads the indicator
+into its unlock dialog. If the dialog cannot be extended (e.g. after a big
+cinnamon-screensaver change), the lock screen simply works as before. If you
+install Cinnamon after this package, reinstall fingerprint-unlock to get the
+indicator.
+
 ## Supported lock screens
 
 Cinnamon (cinnamon-screensaver), MATE (mate-screensaver) and Xfce

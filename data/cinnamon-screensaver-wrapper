@@ -1,0 +1,11 @@
+#!/bin/sh
+# fingerprint-unlock: start cinnamon-screensaver with the fingerprint indicator
+# in its unlock dialog. The real launcher was moved aside with dpkg-divert.
+REAL=/usr/bin/cinnamon-screensaver.distrib
+[ -x "$REAL" ] || { echo "cinnamon-screensaver is not installed" >&2; exit 1; }
+HOOK=/usr/share/fingerprint-unlock/screensaver-hook
+if [ -d "$HOOK" ]; then
+    export FINGERPRINT_UNLOCK_SCREENSAVER=1
+    export PYTHONPATH="$HOOK${PYTHONPATH:+:$PYTHONPATH}"
+fi
+exec "$REAL" "$@"

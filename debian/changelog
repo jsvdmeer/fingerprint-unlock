@@ -1,3 +1,15 @@
+fingerprint-unlock (0.3.0) noble; urgency=medium
+
+  * Lock screen indicator for Cinnamon: animated fingerprint with
+    "Fingerprint or password" in the unlock dialog, showing listening,
+    reading, recognized and not recognized; touching the sensor wakes the
+    dialog and the screen unlocks shortly after the check mark.
+  * Lock screen helper publishes its state on the session bus
+    (io.github.FingerprintUnlock).
+  * App: the test page shows when the finger is being read.
+
+ -- jvdm <jvdm@users.noreply.github.com>  Wed, 02 Dec 2026 22:50:42 -0500
+
 fingerprint-unlock (0.2.0) noble; urgency=medium
 
   * PAM module pam_fingerprint_unlock: password or fingerprint at the same

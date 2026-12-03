@@ -1,6 +1,21 @@
 #!/bin/sh
 set -e
 STATE=/var/lib/fingerprint-unlock
+SS=/usr/bin/cinnamon-screensaver
+WRAPPER=/usr/libexec/fingerprint-unlock/cinnamon-screensaver
+
+# Start cinnamon-screensaver through our wrapper, which adds the fingerprint
+# indicator to its unlock dialog. The real launcher is kept as $SS.distrib.
+divert_screensaver() {
+    if [ -L "$SS" ] && [ "$(readlink "$SS")" = "$WRAPPER" ]; then
+        return 0
+    fi
+    if [ -e "$SS" ] && ! dpkg-divert --listpackage "$SS" | grep -q .; then
+        dpkg-divert --package fingerprint-unlock --add --rename \
+            --divert "$SS.distrib" "$SS"
+        ln -sf "$WRAPPER" "$SS"
+    fi
+}
 
 case "$1" in
 configure)
@@ -18,6 +33,7 @@ configure)
         fi
     fi
     pam-auth-update --package
+    divert_screensaver
     ;;
 abort-remove|abort-deconfigure|abort-upgrade)
     pam-auth-update --package

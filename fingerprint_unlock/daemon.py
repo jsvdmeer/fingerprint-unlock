@@ -301,8 +301,6 @@ class Daemon:
                 self.claimed = True
             self.fp.call_sync("VerifyStart", GLib.Variant("(s)", ("any",)))
             self.verifying = True
-            self.retry_ms = RETRY_MIN_MS
-            self.last_error = None
             self.set_state("listening")
             log("sensor listening")
         except GLib.Error as e:
@@ -316,6 +314,8 @@ class Daemon:
     def stop(self):
         self.cancel_retry()
         self.release()
+        self.retry_ms = RETRY_MIN_MS
+        self.last_error = None
         if not self.unlocking:
             self.set_state("off")
 
@@ -373,9 +373,16 @@ class Daemon:
         except GLib.Error:
             pass
         if result in ("verify-disconnected", "verify-unknown-error"):
+            # Back off while the device keeps failing.
+            if result != self.last_error:
+                log("sensor error:", result)
+                self.last_error = result
             self.release()
-            self.schedule(RETRY_MIN_MS)
+            self.schedule(self.retry_ms)
+            self.retry_ms = min(self.retry_ms * 2, RETRY_MAX_MS)
         else:
+            self.retry_ms = RETRY_MIN_MS
+            self.last_error = None
             self.schedule(RESTART_MS)
         settings.log_attempt("lockscreen", result)
 

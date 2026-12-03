@@ -1,7 +1,13 @@
 #!/bin/sh
 set -e
-if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
-    pam-auth-update --package --remove fingerprint-unlock
-    systemctl --global disable fingerprint-unlock-daemon.service >/dev/null 2>&1 || true
+STATE=/var/lib/fingerprint-unlock
+
+if [ "$1" = "remove" ]; then
+    if [ -e "$STATE/fprintd-was-enabled" ] && [ -e /usr/share/pam-configs/fprintd ]; then
+        pam-auth-update --package --remove fingerprint-unlock --enable fprintd
+    else
+        pam-auth-update --package --remove fingerprint-unlock
+    fi
 fi
+
 #DEBHELPER#

@@ -1,6 +1,23 @@
+fingerprint-unlock (0.2.0) noble; urgency=medium
+
+  * PAM module pam_fingerprint_unlock: password or fingerprint at the same
+    time, waiting for the finger without a time limit.
+  * Lock screen helper: recover after fprintd restarts and suspend/resume,
+    only trust signals from the real screen locker, leave GNOME/KDE alone,
+    not for system users.
+  * App: stoppable tests and test series, clear messages without a sensor,
+    confirmation before enrolling a finger again, accessibility, American
+    English source strings and a complete Dutch translation.
+  * Private settings and attempt log (only kept while diagnostics are on),
+    English diagnostics report with better redaction.
+  * Packaging: let debhelper enable the user service, restore fprintd's PAM
+    profile on removal, restart fprintd after resume.
+
+ -- jvdm <jvdm@users.noreply.github.com>  Wed, 02 Dec 2026 22:32:35 -0500
+
 fingerprint-unlock (0.1.0) noble; urgency=medium
 
   * Initial release: enroll/test/manage app, lock screen helper,
     diagnostics mode, English and Dutch.
 
- -- jvdm <jvdm@users.noreply.github.com>  Wed, 02 Dec 2026 18:30:00 -0500
+ -- jvdm <jvdm@users.noreply.github.com>  Wed, 02 Dec 2026 18:42:29 -0500

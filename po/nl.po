@@ -1,439 +1,662 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: fingerprint-unlock\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 22:32-0500\n"
+"PO-Revision-Date: 2026-12-02 19:00+0100\n"
+"Last-Translator: jvdm\n"
+"Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: fingerprint_unlock/app.py:23
+#: fingerprint_unlock/app.py:25
 msgid "Right index finger"
 msgstr "Rechterwijsvinger"
 
-#: fingerprint_unlock/app.py:24
+#: fingerprint_unlock/app.py:26
 msgid "Right thumb"
 msgstr "Rechterduim"
 
-#: fingerprint_unlock/app.py:25
+#: fingerprint_unlock/app.py:27
 msgid "Right middle finger"
 msgstr "Rechtermiddelvinger"
 
-#: fingerprint_unlock/app.py:26
+#: fingerprint_unlock/app.py:28
 msgid "Right ring finger"
 msgstr "Rechterringvinger"
 
-#: fingerprint_unlock/app.py:27
+#: fingerprint_unlock/app.py:29
 msgid "Right little finger"
 msgstr "Rechterpink"
 
-#: fingerprint_unlock/app.py:28
+#: fingerprint_unlock/app.py:30
 msgid "Left index finger"
 msgstr "Linkerwijsvinger"
 
-#: fingerprint_unlock/app.py:29
+#: fingerprint_unlock/app.py:31
 msgid "Left thumb"
 msgstr "Linkerduim"
 
-#: fingerprint_unlock/app.py:30
+#: fingerprint_unlock/app.py:32
 msgid "Left middle finger"
 msgstr "Linkermiddelvinger"
 
-#: fingerprint_unlock/app.py:31
+#: fingerprint_unlock/app.py:33
 msgid "Left ring finger"
 msgstr "Linkerringvinger"
 
-#: fingerprint_unlock/app.py:32
+#: fingerprint_unlock/app.py:34
 msgid "Left little finger"
 msgstr "Linkerpink"
 
-#: fingerprint_unlock/app.py:37
+#: fingerprint_unlock/app.py:39
 msgid "Place your finger in the middle"
 msgstr "Leg je vinger in het midden"
 
-#: fingerprint_unlock/app.py:37
+#: fingerprint_unlock/app.py:39
 msgid "Place your finger a bit higher"
 msgstr "Leg je vinger iets hoger"
 
-#: fingerprint_unlock/app.py:38
+#: fingerprint_unlock/app.py:40
 msgid "Place your finger a bit lower"
 msgstr "Leg je vinger iets lager"
 
-#: fingerprint_unlock/app.py:38
+#: fingerprint_unlock/app.py:40
 msgid "Place the left side of your finger"
 msgstr "Leg de linkerzijkant van je vinger neer"
 
-#: fingerprint_unlock/app.py:39
+#: fingerprint_unlock/app.py:41
 msgid "Place the right side of your finger"
 msgstr "Leg de rechterzijkant van je vinger neer"
 
-#: fingerprint_unlock/app.py:39
+#: fingerprint_unlock/app.py:41
 msgid "Place the tip of your finger"
 msgstr "Leg de punt van je vinger neer"
 
-#: fingerprint_unlock/app.py:40
+#: fingerprint_unlock/app.py:42
 msgid "Place your finger turned a bit to the left"
 msgstr "Leg je vinger iets naar links gedraaid"
 
-#: fingerprint_unlock/app.py:41
+#: fingerprint_unlock/app.py:43
 msgid "Place your finger turned a bit to the right"
 msgstr "Leg je vinger iets naar rechts gedraaid"
 
-#: fingerprint_unlock/app.py:42
+#: fingerprint_unlock/app.py:44
 msgid "Place your finger flat and firmly"
 msgstr "Leg je vinger plat en stevig neer"
 
-#: fingerprint_unlock/app.py:42
+#: fingerprint_unlock/app.py:44
 msgid "Place the upper part of your fingertip"
 msgstr "Leg het bovenste deel van je vingertop neer"
 
-#: fingerprint_unlock/app.py:46
-msgid "Got it. Lift your finger"
-msgstr "Gelukt. Til je vinger op"
-
-#: fingerprint_unlock/app.py:47 fingerprint_unlock/app.py:58
+#: fingerprint_unlock/app.py:48 fingerprint_unlock/app.py:59
 msgid "Could not read that, please try again"
 msgstr "Niet goed gelezen, probeer het opnieuw"
 
-#: fingerprint_unlock/app.py:48 fingerprint_unlock/app.py:59
+#: fingerprint_unlock/app.py:49 fingerprint_unlock/app.py:60
 msgid "Too short, please try again"
 msgstr "Te kort, probeer het opnieuw"
 
-#: fingerprint_unlock/app.py:49 fingerprint_unlock/app.py:60
+#: fingerprint_unlock/app.py:50 fingerprint_unlock/app.py:61
 msgid "Place your finger more in the middle"
 msgstr "Leg je vinger meer in het midden"
 
-#: fingerprint_unlock/app.py:50 fingerprint_unlock/app.py:61
+#: fingerprint_unlock/app.py:51 fingerprint_unlock/app.py:62
 msgid "Lift your finger and try again"
 msgstr "Til je vinger op en probeer het opnieuw"
 
-#: fingerprint_unlock/app.py:51
+#: fingerprint_unlock/app.py:52
 msgid "This finger is already enrolled (as another finger)"
 msgstr "Deze vinger is al ingeschreven (als andere vinger)"
 
-#: fingerprint_unlock/app.py:52
+#: fingerprint_unlock/app.py:53
 msgid "No room for more fingerprints"
 msgstr "Geen ruimte meer voor vingerafdrukken"
 
-#: fingerprint_unlock/app.py:53 fingerprint_unlock/app.py:62
+#: fingerprint_unlock/app.py:54 fingerprint_unlock/app.py:63
 msgid "The sensor was disconnected"
 msgstr "De sensor is losgekoppeld"
 
-#: fingerprint_unlock/app.py:54 fingerprint_unlock/app.py:623
+#: fingerprint_unlock/app.py:55 fingerprint_unlock/app.py:867
 msgid "Enrolling failed"
 msgstr "Inschrijven mislukt"
 
-#: fingerprint_unlock/app.py:55 fingerprint_unlock/app.py:63
+#: fingerprint_unlock/app.py:56 fingerprint_unlock/app.py:64
+#: fingerprint_unlock/app.py:688 fingerprint_unlock/app.py:690
+#: fingerprint_unlock/app.py:861
 msgid "Unknown error"
 msgstr "Onbekende fout"
 
-#: fingerprint_unlock/app.py:78
-msgid "The sensor is in use (for example by sudo or the lock screen)"
-msgstr "De sensor is in gebruik (bijvoorbeeld door sudo of het vergrendelscherm)"
+#: fingerprint_unlock/app.py:67
+msgid "running"
+msgstr "actief"
 
-#: fingerprint_unlock/app.py:80
-msgid "Not allowed"
-msgstr "Niet toegestaan"
+#: fingerprint_unlock/app.py:67
+msgid "stopped"
+msgstr "gestopt"
 
-#: fingerprint_unlock/app.py:82
+#: fingerprint_unlock/app.py:67
+msgid "failed"
+msgstr "mislukt"
+
+#: fingerprint_unlock/app.py:68
+msgid "starting"
+msgstr "start op"
+
+#: fingerprint_unlock/app.py:68
+msgid "stopping"
+msgstr "stopt"
+
+#: fingerprint_unlock/app.py:68
+msgid "unknown"
+msgstr "onbekend"
+
+#: fingerprint_unlock/app.py:70
+msgid "press"
+msgstr "drukken"
+
+#: fingerprint_unlock/app.py:70
+msgid "swipe"
+msgstr "vegen"
+
+#: fingerprint_unlock/app.py:72
+msgid "lock screen"
+msgstr "vergrendelscherm"
+
+#: fingerprint_unlock/app.py:72
+msgid "test"
+msgstr "test"
+
+#: fingerprint_unlock/app.py:72
+msgid "enroll"
+msgstr "inschrijven"
+
+#: fingerprint_unlock/app.py:73
+msgid "series, enrolled finger"
+msgstr "reeks, ingeschreven vinger"
+
+#: fingerprint_unlock/app.py:73
+msgid "series, other finger"
+msgstr "reeks, andere vinger"
+
+#: fingerprint_unlock/app.py:76
+msgid "unlocked"
+msgstr "ontgrendeld"
+
+#: fingerprint_unlock/app.py:76
+msgid "recognized"
+msgstr "herkend"
+
+#: fingerprint_unlock/app.py:77
+msgid "not recognized"
+msgstr "niet herkend"
+
+#: fingerprint_unlock/app.py:77
+msgid "completed"
+msgstr "voltooid"
+
+#: fingerprint_unlock/app.py:92
+msgid ""
+"The sensor is in use (for example by sudo or the lock screen). Try again in "
+"a moment."
+msgstr ""
+"De sensor is in gebruik (bijvoorbeeld door sudo of het vergrendelscherm). "
+"Probeer het zo nog eens."
+
+#: fingerprint_unlock/app.py:95
+msgid "Not allowed. Your account may not be allowed to use the sensor."
+msgstr "Niet toegestaan. Je account mag de sensor mogelijk niet gebruiken."
+
+#: fingerprint_unlock/app.py:97
 msgid "No finger has been enrolled yet"
 msgstr "Er is nog geen vinger ingeschreven"
 
-#: fingerprint_unlock/app.py:84
+#: fingerprint_unlock/app.py:99
 msgid "No fingerprint sensor found"
 msgstr "Geen vingerafdruksensor gevonden"
 
-#: fingerprint_unlock/app.py:161 data/fingerprint-unlock.desktop.in:4
+#: fingerprint_unlock/app.py:101
+msgid "The fingerprint service (fprintd) is not installed or does not start"
+msgstr "De vingerafdrukdienst (fprintd) is niet geïnstalleerd of start niet"
+
+#: fingerprint_unlock/app.py:103
+msgid "The fingerprint service did not answer in time"
+msgstr "De vingerafdrukdienst reageerde niet op tijd"
+
+#: fingerprint_unlock/app.py:104
+#, python-format
+msgid "Something went wrong (%s)"
+msgstr "Er ging iets mis (%s)"
+
+#: fingerprint_unlock/app.py:206 data/fingerprint-unlock.desktop.in:4
 msgid "Fingerprint"
 msgstr "Vingerafdruk"
 
-#: fingerprint_unlock/app.py:180 fingerprint_unlock/app.py:215
+#: fingerprint_unlock/app.py:227
 msgid "Test"
 msgstr "Testen"
 
-#: fingerprint_unlock/app.py:181
+#: fingerprint_unlock/app.py:228
 msgid "Enroll"
 msgstr "Inschrijven"
 
-#: fingerprint_unlock/app.py:182
+#: fingerprint_unlock/app.py:229
 msgid "Settings"
 msgstr "Instellingen"
 
-#: fingerprint_unlock/app.py:184 fingerprint_unlock/app.py:289
+#: fingerprint_unlock/app.py:231 fingerprint_unlock/app.py:344
 msgid "Diagnostics"
 msgstr "Diagnose"
 
-#: fingerprint_unlock/app.py:211
+#: fingerprint_unlock/app.py:261 fingerprint_unlock/app.py:649
 msgid "Test your fingerprint"
 msgstr "Test je vingerafdruk"
 
-#: fingerprint_unlock/app.py:213
+#: fingerprint_unlock/app.py:262 fingerprint_unlock/app.py:650
 msgid "Click Test and place your finger on the sensor"
 msgstr "Klik op Testen en leg je vinger op de sensor"
 
-#: fingerprint_unlock/app.py:220
-msgid "Reset counter"
-msgstr "Teller op nul"
+#: fingerprint_unlock/app.py:264 fingerprint_unlock/app.py:547
+msgid "_Test"
+msgstr "_Testen"
 
-#: fingerprint_unlock/app.py:231
-msgid "Finger:"
-msgstr "Vinger:"
+#: fingerprint_unlock/app.py:270
+msgid "_Reset counter"
+msgstr "Teller op _nul zetten"
 
-#: fingerprint_unlock/app.py:238
+#: fingerprint_unlock/app.py:283
+msgid "_Finger:"
+msgstr "_Vinger:"
+
+#: fingerprint_unlock/app.py:289 fingerprint_unlock/app.py:777
 msgid "Enroll a finger"
 msgstr "Vinger inschrijven"
 
-#: fingerprint_unlock/app.py:240
-msgid "You will place your finger a number of times, each time on a slightly different spot. The more of your finger the sensor sees, the better it recognises you later."
-msgstr "Je legt je vinger een aantal keer neer, steeds op een iets andere plek. Hoe meer van je vinger de sensor ziet, hoe beter hij je later herkent."
+#: fingerprint_unlock/app.py:293
+msgid "_Start enrolling"
+msgstr "Inschrijven _starten"
 
-#: fingerprint_unlock/app.py:245
-msgid "Start enrolling"
-msgstr "Start inschrijven"
+#: fingerprint_unlock/app.py:297 fingerprint_unlock/app.py:547
+msgid "Sto_p"
+msgstr "Sto_ppen"
 
-#: fingerprint_unlock/app.py:249
-msgid "Stop"
-msgstr "Stoppen"
+#: fingerprint_unlock/app.py:300
+msgid "_Test it now"
+msgstr "Nu _testen"
 
-#: fingerprint_unlock/app.py:250
-msgid "Stopped"
-msgstr "Gestopt"
-
-#: fingerprint_unlock/app.py:260
+#: fingerprint_unlock/app.py:312
 msgid "Enrolled fingers"
 msgstr "Ingeschreven vingers"
 
-#: fingerprint_unlock/app.py:266
+#: fingerprint_unlock/app.py:318
 msgid "Lock screen"
 msgstr "Vergrendelscherm"
 
-#: fingerprint_unlock/app.py:268
-msgid "Unlock with your finger as soon as the screen is locked, without moving the mouse first. Your password keeps working."
-msgstr "Ontgrendel met je vinger zodra het scherm vergrendeld is, zonder eerst de muis te bewegen. Je wachtwoord blijft werken."
+#: fingerprint_unlock/app.py:320
+msgid ""
+"Unlock the lock screen with your finger, as soon as the screen is locked. "
+"When this is off, only your password unlocks it."
+msgstr ""
+"Ontgrendel het vergrendelscherm met je vinger, zodra het scherm vergrendeld "
+"is. Staat dit uit, dan ontgrendel je alleen met je wachtwoord."
 
-#: fingerprint_unlock/app.py:278
+#: fingerprint_unlock/app.py:324
+msgid "Unlock the lock screen with your finger"
+msgstr "Vergrendelscherm ontgrendelen met je vinger"
+
+#: fingerprint_unlock/app.py:332 fingerprint_unlock/app.py:333
 msgid "Language"
 msgstr "Taal"
 
-#: fingerprint_unlock/app.py:280
+#: fingerprint_unlock/app.py:334
 msgid "System language"
 msgstr "Systeemtaal"
 
-#: fingerprint_unlock/app.py:291
-msgid "Show the Diagnostics page: system information, test series, attempt log and a report to share when something does not work or to help support another sensor."
-msgstr "Toon de pagina Diagnose: systeeminformatie, testreeksen, logboek van pogingen en een rapport om te delen als iets niet werkt of om te helpen een andere sensor te ondersteunen."
+#: fingerprint_unlock/app.py:346
+msgid ""
+"Show the Diagnostics page: system information, test series, a log of "
+"attempts and a report to share when something does not work, or to help "
+"support another sensor."
+msgstr ""
+"Toon de pagina Diagnose: systeeminformatie, testreeksen, een logboek van "
+"pogingen en een rapport om te delen als iets niet werkt, of om te helpen een "
+"andere sensor te ondersteunen."
 
-#: fingerprint_unlock/app.py:300 fingerprint_unlock/diagnostics.py:102
-#: fingerprint_unlock/diagnostics.py:106
+#: fingerprint_unlock/app.py:352
+msgid "Show the Diagnostics page"
+msgstr "Pagina Diagnose tonen"
+
+#: fingerprint_unlock/app.py:357 fingerprint_unlock/diagnostics.py:31
 msgid "Sensor"
 msgstr "Sensor"
 
-#: fingerprint_unlock/app.py:310 fingerprint_unlock/diagnostics.py:98
+#: fingerprint_unlock/app.py:367 fingerprint_unlock/diagnostics.py:29
 msgid "System"
 msgstr "Systeem"
 
-#: fingerprint_unlock/app.py:314
+#: fingerprint_unlock/app.py:371
 msgid "Test series"
 msgstr "Testreeksen"
 
-#: fingerprint_unlock/app.py:315
-msgid "Measure how well the sensor works: let it check your enrolled finger a number of times (how often it is recognised), and another finger (it should never be accepted). Place the finger a bit differently each time."
-msgstr "Meet hoe goed de sensor werkt: laat hem een aantal keer je ingeschreven vinger controleren (hoe vaak wordt hij herkend) en een andere vinger (die mag nooit worden geaccepteerd). Leg de vinger steeds iets anders neer."
+#: fingerprint_unlock/app.py:372
+msgid ""
+"Measure how well the sensor works: let it check your enrolled finger a "
+"number of times (how often it is recognized), and a finger that is not "
+"enrolled (it should never be recognized). Place the finger a bit differently "
+"each time."
+msgstr ""
+"Meet hoe goed de sensor werkt: laat hem een aantal keer je ingeschreven "
+"vinger controleren (hoe vaak wordt hij herkend) en een vinger die niet is "
+"ingeschreven (die mag nooit worden herkend). Leg de vinger steeds iets "
+"anders neer."
 
-#: fingerprint_unlock/app.py:320
-msgid "Attempts:"
-msgstr "Pogingen:"
+#: fingerprint_unlock/app.py:377
+msgid "_Number of attempts:"
+msgstr "_Aantal pogingen:"
 
-#: fingerprint_unlock/app.py:324 fingerprint_unlock/diagnostics.py:145
-msgid "Enrolled finger"
-msgstr "Ingeschreven vinger"
+#: fingerprint_unlock/app.py:385
+msgid "Test the _enrolled finger"
+msgstr "_Ingeschreven vinger testen"
 
-#: fingerprint_unlock/app.py:326 fingerprint_unlock/diagnostics.py:146
-msgid "Other finger"
-msgstr "Andere vinger"
+#: fingerprint_unlock/app.py:387
+msgid "Test an _other finger"
+msgstr "_Andere vinger testen"
 
-#: fingerprint_unlock/app.py:334
+#: fingerprint_unlock/app.py:395
 msgid "Recent attempts"
 msgstr "Recente pogingen"
 
-#: fingerprint_unlock/app.py:340
-msgid "Keep a log of attempts"
-msgstr "Logboek van pogingen bijhouden"
+#: fingerprint_unlock/app.py:400
+msgid "_Keep a log of attempts"
+msgstr "_Logboek van pogingen bijhouden"
 
-#: fingerprint_unlock/app.py:345
-msgid "Verbose lock screen helper log"
-msgstr "Uitgebreid logboek van de vergrendelhulp"
+#: fingerprint_unlock/app.py:406
+msgid "_Verbose log of the lock screen helper"
+msgstr "_Uitgebreid logboek van de vergrendelhulp"
 
-#: fingerprint_unlock/app.py:352
-msgid "Save report…"
-msgstr "Rapport opslaan…"
+#: fingerprint_unlock/app.py:412
+msgid "_Save report…"
+msgstr "Rapport _opslaan…"
 
-#: fingerprint_unlock/app.py:355
-msgid "The report contains system information, test results and recent logs, with your user and computer name removed. Check it before you share it, for example in an issue on the project page."
-msgstr "Het rapport bevat systeeminformatie, testresultaten en recente logboeken, zonder je gebruikers- en computernaam. Controleer het voordat je het deelt, bijvoorbeeld in een issue op de projectpagina."
+#: fingerprint_unlock/app.py:417
+msgid ""
+"The report (in English) contains system information, test results and recent "
+"logs, with your user and computer name removed. Check it before you share "
+"it, for example in an issue on the project page."
+msgstr ""
+"Het rapport (in het Engels) bevat systeeminformatie, testresultaten en "
+"recente logboeken, zonder je gebruikers- en computernaam. Controleer het "
+"voordat je het deelt, bijvoorbeeld in een melding (issue) op de "
+"projectpagina."
 
-#: fingerprint_unlock/app.py:367 fingerprint_unlock/diagnostics.py:104
-msgid "touches per enrollment"
-msgstr "aanrakingen per inschrijving"
+#: fingerprint_unlock/app.py:432
+#, python-format
+msgid "%(name)s, %(n)d touch per enrollment"
+msgid_plural "%(name)s, %(n)d touches per enrollment"
+msgstr[0] "%(name)s, %(n)d aanraking per inschrijving"
+msgstr[1] "%(name)s, %(n)d aanrakingen per inschrijving"
 
-#: fingerprint_unlock/app.py:377
+#: fingerprint_unlock/app.py:461
+#, python-format
+msgid "%s (enrolled)"
+msgstr "%s (ingeschreven)"
+
+#: fingerprint_unlock/app.py:470
 msgid "No fingers enrolled yet"
 msgstr "Nog geen vingers ingeschreven"
 
-#: fingerprint_unlock/app.py:388 fingerprint_unlock/app.py:637
+#: fingerprint_unlock/app.py:482
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: fingerprint_unlock/app.py:400
+#: fingerprint_unlock/app.py:483
+#, python-format
+msgid "Delete: %s"
+msgstr "Verwijderen: %s"
+
+#: fingerprint_unlock/app.py:495
 #, python-format
 msgid "The lock screen helper is not running (%s)."
 msgstr "De vergrendelhulp draait niet (%s)."
 
-#: fingerprint_unlock/app.py:421
-msgid "No attempts logged yet"
-msgstr "Nog geen pogingen gelogd"
+#: fingerprint_unlock/app.py:517
+#, python-format
+msgid "%d touch per enrollment"
+msgid_plural "%d touches per enrollment"
+msgstr[0] "%d aanraking per inschrijving"
+msgstr[1] "%d aanrakingen per inschrijving"
 
-#: fingerprint_unlock/app.py:455 fingerprint_unlock/app.py:462
+#: fingerprint_unlock/app.py:530
+msgid "The log of attempts is switched off"
+msgstr "Het logboek van pogingen staat uit"
+
+#: fingerprint_unlock/app.py:532
+msgid "No attempts recorded yet"
+msgstr "Nog geen pogingen vastgelegd"
+
+#: fingerprint_unlock/app.py:607 fingerprint_unlock/app.py:614
+#: fingerprint_unlock/app.py:626
 msgid "That did not work"
 msgstr "Dat lukte niet"
 
-#: fingerprint_unlock/app.py:488
+#: fingerprint_unlock/app.py:634
+msgid "The fingerprint service restarted"
+msgstr "De vingerafdrukdienst is opnieuw gestart"
+
+#: fingerprint_unlock/app.py:643
+msgid "No sensor available"
+msgstr "Geen sensor beschikbaar"
+
+#: fingerprint_unlock/app.py:646
+msgid "No finger enrolled yet"
+msgstr "Nog geen vinger ingeschreven"
+
+#: fingerprint_unlock/app.py:647
+msgid "Enroll a finger first on the Enroll page."
+msgstr "Schrijf eerst een vinger in op de pagina Inschrijven."
+
+#: fingerprint_unlock/app.py:656 fingerprint_unlock/app.py:838
+msgid "Stopped"
+msgstr "Gestopt"
+
+#: fingerprint_unlock/app.py:669
+msgid "Place a finger that is NOT enrolled"
+msgstr "Leg een vinger neer die NIET is ingeschreven"
+
+#: fingerprint_unlock/app.py:670
+msgid "It should not be recognized"
+msgstr "Die hoort niet herkend te worden"
+
+#: fingerprint_unlock/app.py:672
 msgid "Place your finger on the sensor"
 msgstr "Leg je vinger op de sensor"
 
-#: fingerprint_unlock/app.py:489
+#: fingerprint_unlock/app.py:673
 msgid "Just place it the way you normally would"
 msgstr "Gewoon neerleggen zoals je dat normaal doet"
 
-#: fingerprint_unlock/app.py:492
+#: fingerprint_unlock/app.py:676
 #, python-format
-msgid "%(mode)s: place the finger (%(n)d to go)"
-msgstr "%(mode)s: leg de vinger neer (nog %(n)d)"
+msgid "Attempt %(i)d of %(n)d"
+msgstr "Poging %(i)d van %(n)d"
 
-#: fingerprint_unlock/app.py:507
-msgid "Recognised"
+#: fingerprint_unlock/app.py:700
+msgid "Wrongly recognized"
+msgstr "Ten onrechte herkend"
+
+#: fingerprint_unlock/app.py:701
+msgid "Correctly not recognized"
+msgstr "Terecht niet herkend"
+
+#: fingerprint_unlock/app.py:704
+msgid "Recognized"
 msgstr "Herkend"
 
-#: fingerprint_unlock/app.py:507
-msgid "Not recognised"
+#: fingerprint_unlock/app.py:704
+msgid "Not recognized"
 msgstr "Niet herkend"
 
-#: fingerprint_unlock/app.py:508
+#: fingerprint_unlock/app.py:705
 msgid "This is an enrolled finger"
 msgstr "Dit is een ingeschreven vinger"
 
-#: fingerprint_unlock/app.py:509
+#: fingerprint_unlock/app.py:706
 msgid "Try again, or enroll your finger again"
 msgstr "Probeer het nog eens, of schrijf je vinger opnieuw in"
 
-#: fingerprint_unlock/app.py:547
+#: fingerprint_unlock/app.py:740
 #, python-format
-msgid "%(ok)d of %(n)d time recognised (%(pct)d%%)"
-msgid_plural "%(ok)d of %(n)d times recognised (%(pct)d%%)"
+msgid "Recognized %(ok)d of %(n)d time (%(pct)d%%)"
+msgid_plural "Recognized %(ok)d of %(n)d times (%(pct)d%%)"
 msgstr[0] "%(ok)d van %(n)d keer herkend (%(pct)d%%)"
 msgstr[1] "%(ok)d van %(n)d keer herkend (%(pct)d%%)"
 
-#: fingerprint_unlock/app.py:567
+#: fingerprint_unlock/app.py:763
 #, python-format
-msgid "Enrolled finger recognised: %(ok)d of %(n)d (%(pct)d%%)"
+msgid "Enrolled finger recognized: %(ok)d of %(n)d (%(pct)d%%)"
 msgstr "Ingeschreven vinger herkend: %(ok)d van %(n)d (%(pct)d%%)"
 
-#: fingerprint_unlock/app.py:571
+#: fingerprint_unlock/app.py:764
 #, python-format
-msgid "Other finger wrongly accepted: %(ok)d of %(n)d (%(pct)d%%)"
-msgstr "Andere vinger ten onrechte geaccepteerd: %(ok)d van %(n)d (%(pct)d%%)"
+msgid "Other finger wrongly recognized: %(ok)d of %(n)d (%(pct)d%%)"
+msgstr "Andere vinger ten onrechte herkend: %(ok)d van %(n)d (%(pct)d%%)"
 
-#: fingerprint_unlock/app.py:584
+#: fingerprint_unlock/app.py:769
+msgid "No test series run yet"
+msgstr "Nog geen testreeksen gedaan"
+
+#: fingerprint_unlock/app.py:771
+msgid "Switch on the log of attempts to keep test results."
+msgstr "Zet het logboek van pogingen aan om testresultaten te bewaren."
+
+#: fingerprint_unlock/app.py:784
+#, python-format
+msgid ""
+"You will place your finger %(n)d time, each time on a slightly different "
+"spot."
+msgid_plural ""
+"You will place your finger %(n)d times, each time on a slightly different "
+"spot. The more of your finger the sensor sees, the better it recognizes you "
+"later."
+msgstr[0] "Je legt je vinger %(n)d keer neer, steeds op een iets andere plek."
+msgstr[1] ""
+"Je legt je vinger %(n)d keer neer, steeds op een iets andere plek. Hoe meer "
+"van je vinger de sensor ziet, hoe beter hij je later herkent."
+
+#: fingerprint_unlock/app.py:796
+msgid "Enroll this finger again?"
+msgstr "Deze vinger opnieuw inschrijven?"
+
+#: fingerprint_unlock/app.py:798
+#, python-format
+msgid ""
+"The current fingerprint of %s is deleted first. If you stop halfway, you "
+"have to enroll it again before you can use it."
+msgstr ""
+"De huidige afdruk van %s wordt eerst verwijderd. Stop je halverwege, dan "
+"moet je hem opnieuw inschrijven voordat je hem kunt gebruiken."
+
+#: fingerprint_unlock/app.py:800 fingerprint_unlock/app.py:881
+#: fingerprint_unlock/app.py:921
+msgid "_Cancel"
+msgstr "_Annuleren"
+
+#: fingerprint_unlock/app.py:801
+msgid "_Enroll again"
+msgstr "_Opnieuw inschrijven"
+
+#: fingerprint_unlock/app.py:812
 msgid "Then lift it again"
 msgstr "Til hem daarna weer op"
 
-#: fingerprint_unlock/app.py:600
+#: fingerprint_unlock/app.py:842
 #, python-format
 msgid "%(done)d of %(total)d"
 msgstr "%(done)d van %(total)d"
 
-#: fingerprint_unlock/app.py:610
+#: fingerprint_unlock/app.py:852
 msgid "Got it. Lift your finger and place it again"
 msgstr "Gelukt. Til je vinger op en leg hem opnieuw neer"
 
-#: fingerprint_unlock/app.py:614
+#: fingerprint_unlock/app.py:856
 msgid "Done!"
 msgstr "Klaar!"
 
-#: fingerprint_unlock/app.py:615
-msgid "Your finger is enrolled. Try it on the Test page."
-msgstr "Je vinger is ingeschreven. Probeer hem uit op de pagina Testen."
+#: fingerprint_unlock/app.py:857
+msgid "Your finger is enrolled."
+msgstr "Je vinger is ingeschreven."
 
-#: fingerprint_unlock/app.py:634
+#: fingerprint_unlock/app.py:878
+msgid "Delete this fingerprint?"
+msgstr "Deze vingerafdruk verwijderen?"
+
+#: fingerprint_unlock/app.py:880
 #, python-format
-msgid "Delete %s?"
-msgstr "%s verwijderen?"
+msgid "%s can no longer be used until you enroll it again."
+msgstr "%s kun je pas weer gebruiken als je hem opnieuw inschrijft."
 
-#: fingerprint_unlock/app.py:635
-msgid "You cannot use it until you enroll it again."
-msgstr "Je kunt hem pas weer gebruiken als je hem opnieuw inschrijft."
+#: fingerprint_unlock/app.py:882
+msgid "_Delete"
+msgstr "_Verwijderen"
 
-#: fingerprint_unlock/app.py:636 fingerprint_unlock/app.py:672
-msgid "Cancel"
-msgstr "Annuleren"
+#: fingerprint_unlock/app.py:896
+msgid "Deleting failed"
+msgstr "Verwijderen mislukt"
 
-#: fingerprint_unlock/app.py:647
-#, python-format
-msgid "Deleting failed: %s"
-msgstr "Verwijderen mislukt: %s"
-
-#: fingerprint_unlock/app.py:661
+#: fingerprint_unlock/app.py:910
 msgid "The new language is used the next time you open the app."
 msgstr "De nieuwe taal wordt gebruikt als je de app opnieuw opent."
 
-#: fingerprint_unlock/app.py:670
+#: fingerprint_unlock/app.py:919
 msgid "Save report"
 msgstr "Rapport opslaan"
 
-#: fingerprint_unlock/app.py:672
-msgid "Save"
-msgstr "Opslaan"
+#: fingerprint_unlock/app.py:922
+msgid "_Save"
+msgstr "_Opslaan"
 
-#: fingerprint_unlock/app.py:706
+#: fingerprint_unlock/app.py:935
+msgid "The report could not be saved"
+msgstr "Het rapport kon niet worden opgeslagen"
+
+#: fingerprint_unlock/app.py:940
+msgid "Report saved"
+msgstr "Rapport opgeslagen"
+
+#: fingerprint_unlock/app.py:980
 msgid "Enroll, test and manage fingerprints."
 msgstr "Vingerafdrukken inschrijven, testen en beheren."
 
-#: fingerprint_unlock/app.py:708
+#: fingerprint_unlock/app.py:982
 msgid "show the Diagnostics page"
 msgstr "toon de pagina Diagnose"
 
-#: fingerprint_unlock/diagnostics.py:69
-msgid "not found"
-msgstr "niet gevonden"
+#: fingerprint_unlock/app.py:984
+msgid "open this page"
+msgstr "open deze pagina"
 
-#: fingerprint_unlock/diagnostics.py:74 fingerprint_unlock/diagnostics.py:80
-msgid "not from a package"
-msgstr "niet uit een pakket"
-
-#: fingerprint_unlock/diagnostics.py:97
+#: fingerprint_unlock/diagnostics.py:28
 msgid "Program"
 msgstr "Programma"
 
-#: fingerprint_unlock/diagnostics.py:99
-msgid "Desktop"
-msgstr "Bureaublad"
+#: fingerprint_unlock/diagnostics.py:30
+msgid "Desktop environment"
+msgstr "Bureaubladomgeving"
 
-#: fingerprint_unlock/diagnostics.py:106
-#, python-format
-msgid "not reachable: %s"
-msgstr "niet bereikbaar: %s"
-
-#: fingerprint_unlock/diagnostics.py:108
+#: fingerprint_unlock/diagnostics.py:32
 msgid "USB sensors"
 msgstr "USB-sensoren"
 
-#: fingerprint_unlock/diagnostics.py:108
-msgid "none found"
-msgstr "geen gevonden"
-
-#: fingerprint_unlock/diagnostics.py:111
+#: fingerprint_unlock/diagnostics.py:35
 msgid "Lock screen helper"
 msgstr "Vergrendelhulp"
+
+#: pam/pam_fingerprint_unlock.c:254
+msgid "Password or fingerprint: "
+msgstr "Wachtwoord of vingerafdruk: "
 
 #: data/fingerprint-unlock.desktop.in:5
 msgid "Enroll, test and manage fingerprints"

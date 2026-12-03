@@ -2,9 +2,13 @@
 fingerprint-unlock-daemon: unlock the screen locker with a fingerprint.
 
 Runs as a systemd user service for every user. While (and only while) this
-user's graphical session is active *and* locked, it keeps fprintd verifying.
-On a match it asks logind to unlock the session, which the screen lockers of
-Cinnamon, MATE, Xfce (light-locker / xfce4-screensaver) and others honour.
+user's graphical session is active *and* its screen locker reports that it is
+locked, it keeps fprintd verifying. On a match it asks logind to unlock the
+session, which cinnamon-screensaver, mate-screensaver and xfce4-screensaver
+honour.
+
+GNOME and KDE are left alone: their lock screens use the fingerprint
+themselves, and claiming the sensor here would get in their way.
 
 The sensor is never claimed for an inactive session, so with several users
 (fast user switching) only the user in front of the screen uses it.
@@ -26,17 +30,18 @@ LOGIN = "org.freedesktop.login1"
 LOGIN_PATH = "/org/freedesktop/login1"
 PROPS = "org.freedesktop.DBus.Properties"
 
-# Screen lockers announcing lock state with an ActiveChanged(b) signal.
-SCREENSAVERS = [
-    "org.cinnamon.ScreenSaver",
-    "org.mate.ScreenSaver",
-    "org.gnome.ScreenSaver",
-    "org.freedesktop.ScreenSaver",
-    "org.xfce.ScreenSaver",
-]
+# Screen lockers announcing their state with ActiveChanged(b): bus name and
+# object path. Only signals from the current owner of the name count.
+SCREENSAVERS = {
+    "org.cinnamon.ScreenSaver": "/org/cinnamon/ScreenSaver",
+    "org.mate.ScreenSaver": "/org/mate/ScreenSaver",
+    "org.xfce.ScreenSaver": "/org/xfce/ScreenSaver",
+}
 
-RETRY_S = 3
+RETRY_MIN_MS = 2000
+RETRY_MAX_MS = 30000
 RESTART_MS = 300
+AFTER_UNLOCK_MS = 2000
 
 debug = False
 _settings_debug = False
@@ -55,53 +60,63 @@ class Daemon:
     def __init__(self):
         self.system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
         self.session_bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-        self.fp = fprint.Fprint()
+        self.fp = fprint.Fprint(on_owner_changed=self.on_fprintd_restarted)
         self.fp.on("VerifyStatus", self.on_verify_status)
         self.settings = settings.Settings()
 
-        self.locked_saver = False   # from a screensaver ActiveChanged signal
-        self.locked_hint = False    # from logind LockedHint
+        self.saver_owner = {}       # screensaver name -> unique bus name
+        self.saver_locked = {}      # screensaver name -> bool
         self.active = False         # our session is in the foreground
+        self.sleeping = False
         self.session = None         # logind session object path
         self.claimed = False
         self.verifying = False
         self.retry_id = 0
+        self.retry_ms = RETRY_MIN_MS
+        self.last_error = None
 
-        for name in SCREENSAVERS:
-            self.session_bus.signal_subscribe(None, name, "ActiveChanged", None, None,
+        for name, path in SCREENSAVERS.items():
+            self.session_bus.signal_subscribe(None, name, "ActiveChanged", path, None,
                                               Gio.DBusSignalFlags.NONE, self.on_saver_changed)
+            Gio.bus_watch_name_on_connection(
+                self.session_bus, name, Gio.BusNameWatcherFlags.NONE,
+                self.on_saver_appeared, self.on_saver_vanished)
         self.system.signal_subscribe(LOGIN, PROPS, "PropertiesChanged", None,
                                      LOGIN + ".Session", Gio.DBusSignalFlags.NONE,
                                      self.on_session_props)
         self.system.signal_subscribe(LOGIN, PROPS, "PropertiesChanged", None,
                                      LOGIN + ".User", Gio.DBusSignalFlags.NONE,
                                      lambda *a: self.find_session())
+        self.system.signal_subscribe(LOGIN, LOGIN + ".Manager", "PrepareForSleep", LOGIN_PATH,
+                                     None, Gio.DBusSignalFlags.NONE, self.on_prepare_for_sleep)
 
-        # The app writes the settings file; follow its changes (e.g. the switch
-        # "unlock the lock screen with your finger").
+        # The app writes the settings file; follow its changes.
         config_dir = os.path.dirname(settings.config_path())
-        os.makedirs(config_dir, exist_ok=True)
+        os.makedirs(config_dir, mode=0o700, exist_ok=True)
         self.monitor = Gio.File.new_for_path(config_dir).monitor_directory(
             Gio.FileMonitorFlags.NONE, None)
         self.monitor.connect("changed", self.on_settings_changed)
 
         self.on_settings_changed()
         self.find_session()
-        GLib.idle_add(self.query_savers)
 
     # -- state ------------------------------------------------------------
 
+    def locked(self):
+        return any(self.saver_locked.get(name) for name in self.saver_owner)
+
     def wanted(self):
         return (self.settings.get_bool("lockscreen", "enabled") and self.active
-                and (self.locked_saver or self.locked_hint))
+                and not self.sleeping and self.locked())
 
     def update(self):
         want = self.wanted()
-        dbg("update: enabled=%s active=%s saver=%s hint=%s -> listen=%s" % (
-            self.settings.get_bool("lockscreen", "enabled"), self.active,
-            self.locked_saver, self.locked_hint, want))
+        dbg("update: enabled=%s active=%s sleeping=%s locked=%s -> listen=%s" % (
+            self.settings.get_bool("lockscreen", "enabled"), self.active, self.sleeping,
+            self.locked(), want))
         if want:
-            self.start()
+            if not self.verifying and not self.retry_id:
+                self.start()
         else:
             self.stop()
 
@@ -112,6 +127,11 @@ class Daemon:
         self.update()
 
     # -- logind -----------------------------------------------------------
+
+    def get_prop(self, path, iface, name):
+        res = self.system.call_sync(LOGIN, path, PROPS, "Get", GLib.Variant("(ss)", (iface, name)),
+                                    GLib.VariantType("(v)"), Gio.DBusCallFlags.NONE, 5000, None)
+        return res.unpack()[0]
 
     def find_session(self):
         """Our graphical session: the user's 'Display' session in logind."""
@@ -126,37 +146,35 @@ class Daemon:
             dbg("no logind session:", e.message)
             path = None
         if path != self.session:
-            self.session = path
             dbg("session:", path)
-        self.read_session_state()
+            self.session = path
+        try:
+            self.active = bool(path) and bool(self.get_prop(path, LOGIN + ".Session", "Active"))
+        except GLib.Error as e:
+            dbg("session state:", e.message)
+            self.active = False
+        self.update()
         return False
 
-    def get_prop(self, path, iface, name):
-        res = self.system.call_sync(LOGIN, path, PROPS, "Get", GLib.Variant("(ss)", (iface, name)),
-                                    GLib.VariantType("(v)"), Gio.DBusCallFlags.NONE, 5000, None)
-        return res.unpack()[0]
-
-    def read_session_state(self):
-        if not self.session:
-            self.active = False
-            self.locked_hint = False
-        else:
-            try:
-                self.active = bool(self.get_prop(self.session, LOGIN + ".Session", "Active"))
-                self.locked_hint = bool(self.get_prop(self.session, LOGIN + ".Session", "LockedHint"))
-            except GLib.Error as e:
-                dbg("session state:", e.message)
-                self.active = False
-        self.update()
-
     def on_session_props(self, _conn, _sender, path, _iface, _signal, params):
-        if path != self.session:
+        if path != self.session or params.get_type_string() != "(sa{sv}as)":
             return
         _iface_name, changed, _invalidated = params.unpack()
-        if "Active" in changed or "LockedHint" in changed:
-            self.active = bool(changed.get("Active", self.active))
-            self.locked_hint = bool(changed.get("LockedHint", self.locked_hint))
+        if "Active" in changed:
+            self.active = bool(changed["Active"])
             self.update()
+
+    def on_prepare_for_sleep(self, _conn, _sender, _path, _iface, _signal, params):
+        if params.get_type_string() != "(b)":
+            return
+        self.sleeping = params.unpack()[0]
+        log("suspending" if self.sleeping else "resumed")
+        if self.sleeping:
+            self.stop()
+        else:
+            # The sensor is re-enumerated after resume; give it a moment.
+            self.retry_ms = RETRY_MIN_MS
+            self.schedule(RETRY_MIN_MS)
 
     def unlock(self):
         try:
@@ -166,35 +184,47 @@ class Daemon:
             settings.log_attempt("lockscreen", "unlock")
         except GLib.Error as e:
             log("unlock failed:", e.message)
-            self.schedule(RETRY_S * 1000)
+        # If the locker ignored the request, keep listening.
+        self.schedule(AFTER_UNLOCK_MS)
 
     # -- screen lockers ---------------------------------------------------
 
-    def query_savers(self):
-        for name in SCREENSAVERS:
-            path = "/" + name.replace(".", "/")
-            try:
-                res = self.session_bus.call_sync(name, path, name, "GetActive", None,
-                                                 GLib.VariantType("(b)"),
-                                                 Gio.DBusCallFlags.NO_AUTO_START, 1000, None)
-                self.locked_saver = res.unpack()[0]
-                dbg("%s active=%s" % (name, self.locked_saver))
-                break
-            except GLib.Error:
-                continue
+    def on_saver_appeared(self, _conn, name, owner):
+        self.saver_owner[name] = owner
+        try:
+            res = self.session_bus.call_sync(name, SCREENSAVERS[name], name, "GetActive", None,
+                                             GLib.VariantType("(b)"),
+                                             Gio.DBusCallFlags.NO_AUTO_START, 2000, None)
+            self.saver_locked[name] = bool(res.unpack()[0])
+        except GLib.Error:
+            self.saver_locked[name] = False
+        dbg("%s present, locked=%s" % (name, self.saver_locked[name]))
         self.update()
-        return False
 
-    def on_saver_changed(self, _conn, _sender, _path, iface, _signal, params):
-        self.locked_saver = bool(params.unpack()[0])
-        log("screen %s (%s)" % ("locked" if self.locked_saver else "unlocked", iface))
+    def on_saver_vanished(self, _conn, name):
+        if name in self.saver_owner:
+            dbg("%s gone" % name)
+        self.saver_owner.pop(name, None)
+        self.saver_locked.pop(name, None)
+        self.update()
+
+    def on_saver_changed(self, _conn, sender, _path, iface, _signal, params):
+        if self.saver_owner.get(iface) != sender or params.get_type_string() != "(b)":
+            return
+        self.saver_locked[iface] = params.unpack()[0]
+        log("screen %s (%s)" % ("locked" if self.saver_locked[iface] else "unlocked", iface))
         self.update()
 
     # -- fprintd ----------------------------------------------------------
 
     def schedule(self, ms):
         self.cancel_retry()
-        self.retry_id = GLib.timeout_add(ms, self.start)
+        self.retry_id = GLib.timeout_add(ms, self.on_retry)
+
+    def on_retry(self):
+        self.retry_id = 0
+        self.start()
+        return False
 
     def cancel_retry(self):
         if self.retry_id:
@@ -202,24 +232,28 @@ class Daemon:
             self.retry_id = 0
 
     def start(self):
-        self.retry_id = 0
+        self.cancel_retry()
         if self.verifying or not self.wanted():
-            return False
+            return
         try:
             if not self.fp.enrolled_fingers():
                 dbg("no enrolled fingers; not listening")
-                return False
+                return
             if not self.claimed:
                 self.fp.call_sync("Claim", GLib.Variant("(s)", ("",)))
                 self.claimed = True
             self.fp.call_sync("VerifyStart", GLib.Variant("(s)", ("any",)))
             self.verifying = True
+            self.retry_ms = RETRY_MIN_MS
+            self.last_error = None
             log("sensor listening")
         except GLib.Error as e:
-            log("sensor not available:", e.message)
+            if e.message != self.last_error:
+                log("sensor not available:", e.message)
+                self.last_error = e.message
             self.release()
-            self.schedule(RETRY_S * 1000)
-        return False
+            self.schedule(self.retry_ms)
+            self.retry_ms = min(self.retry_ms * 2, RETRY_MAX_MS)
 
     def stop(self):
         self.cancel_retry()
@@ -241,6 +275,15 @@ class Daemon:
             dbg("sensor released")
         self.fp.forget_device()
 
+    def on_fprintd_restarted(self):
+        """fprintd went away or restarted: our claim is gone."""
+        if self.claimed or self.verifying:
+            log("fprintd restarted")
+        self.claimed = False
+        self.verifying = False
+        if self.wanted():
+            self.schedule(RETRY_MIN_MS)
+
     def on_verify_status(self, result, done):
         if not self.verifying:
             return
@@ -251,7 +294,6 @@ class Daemon:
             return
         if not done:
             return
-        settings.log_attempt("lockscreen", result)
         self.verifying = False
         try:
             self.fp.call_sync("VerifyStop", timeout=5000)
@@ -259,9 +301,10 @@ class Daemon:
             pass
         if result in ("verify-disconnected", "verify-unknown-error"):
             self.release()
-            self.schedule(RETRY_S * 1000)
+            self.schedule(RETRY_MIN_MS)
         else:
             self.schedule(RESTART_MS)
+        settings.log_attempt("lockscreen", result)
 
 
 def main(argv=None):
@@ -270,6 +313,10 @@ def main(argv=None):
     parser.add_argument("--debug", action="store_true", help="verbose logging")
     args = parser.parse_args(argv)
     debug = args.debug or os.environ.get("FINGERPRINT_UNLOCK_DEBUG") == "1"
+
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    if "GNOME" in desktop.split(":") or "KDE" in desktop.split(":"):
+        log("%s handles fingerprints on its own lock screen; not needed here" % desktop)
 
     daemon = Daemon()
     loop = GLib.MainLoop()

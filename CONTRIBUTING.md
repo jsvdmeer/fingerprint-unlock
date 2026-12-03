@@ -5,6 +5,7 @@
 1. Open the app, go to **Settings** and switch on **Diagnostics**.
 2. On the **Diagnostics** page run a test series with your **enrolled finger**
    and one with **another finger** (place the finger a bit differently each time).
+   Results are kept in the log of attempts, so you can save the report later.
 3. Click **Save report…**, check the file, and attach it to an issue together
    with the name of your laptop.
 
@@ -28,9 +29,10 @@ project. Useful information for driver work:
 
 ## Translations
 
-Strings are in English in the code. Add a language by copying
-`po/fingerprint-unlock.pot` to `po/<lang>.po`, translating it, and adding the
-code to `po/LINGUAS` and to `LANGUAGES` in `fingerprint_unlock/i18n.py`.
+Strings are in (American) English in the code. Add a language with
+`msginit -i po/fingerprint-unlock.pot -l <lang> -o po/<lang>.po`, translate it,
+and add the code to `po/LINGUAS` and to `LANGUAGES` in
+`fingerprint_unlock/i18n.py`.
 After changing strings in the code run `make pot`.
 
 ## Development

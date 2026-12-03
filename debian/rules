@@ -6,4 +6,6 @@ override_dh_auto_install:
 	$(MAKE) install DESTDIR=$(CURDIR)/debian/fingerprint-unlock PREFIX=/usr
 
 override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	$(MAKE) check
+endif

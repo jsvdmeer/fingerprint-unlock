@@ -9,20 +9,38 @@ NAME = "net.reactivated.Fprint"
 MANAGER_PATH = "/net/reactivated/Fprint/Manager"
 DEVICE = NAME + ".Device"
 
-FINGERS = [
-    "right-index-finger", "right-thumb", "right-middle-finger", "right-ring-finger",
-    "right-little-finger", "left-index-finger", "left-thumb", "left-middle-finger",
-    "left-ring-finger", "left-little-finger",
-]
-
 
 class Fprint:
-    def __init__(self):
+    """fprintd client. Signals are only accepted from the current owner of
+    the fprintd bus name and for the device in use."""
+
+    def __init__(self, on_owner_changed=None):
         self.bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
         self.path = None
+        self.owner = None
         self.handlers = {}
+        self.on_owner_changed = on_owner_changed
         self.bus.signal_subscribe(NAME, DEVICE, None, None, None,
                                   Gio.DBusSignalFlags.NONE, self._on_signal)
+        # fprintd is started on demand and exits when idle; follow its owner.
+        self.watch = Gio.bus_watch_name_on_connection(
+            self.bus, NAME, Gio.BusNameWatcherFlags.NONE,
+            self._on_appeared, self._on_vanished)
+
+    def _on_appeared(self, _conn, _name, owner):
+        changed = self.owner is not None and self.owner != owner
+        self.owner = owner
+        if changed:
+            self.path = None
+            if self.on_owner_changed:
+                self.on_owner_changed()
+
+    def _on_vanished(self, _conn, _name):
+        had_owner = self.owner is not None
+        self.owner = None
+        self.path = None
+        if had_owner and self.on_owner_changed:
+            self.on_owner_changed()
 
     def device(self):
         if self.path is None:
@@ -33,7 +51,7 @@ class Fprint:
         return self.path
 
     def forget_device(self):
-        """fprintd may restart; look the device up again next time."""
+        """Look the device up again next time (fprintd may have restarted)."""
         self.path = None
 
     def prop(self, name):
@@ -60,23 +78,34 @@ class Fprint:
         return res.unpack() if res is not None else None
 
     def call(self, method, args=None, done=None, timeout=60000):
-        """Asynchronous call; done(value, error) runs in the main loop."""
+        """Asynchronous call; done(value, error) always runs in the main loop,
+        also when the device cannot be found."""
         def finish(bus, result):
             try:
                 value = bus.call_finish(result)
-                if done:
-                    done(value.unpack() if value is not None else None, None)
+                value = value.unpack() if value is not None else None
+                error = None
             except GLib.Error as e:
-                if done:
-                    done(None, e)
+                value, error = None, e
+            if done:
+                done(value, error)
 
-        self.bus.call(NAME, self.device(), DEVICE, method, args, None,
+        try:
+            path = self.device()
+        except GLib.Error as e:
+            if done:
+                GLib.idle_add(lambda: done(None, e) and False)
+            return
+        self.bus.call(NAME, path, DEVICE, method, args, None,
                       Gio.DBusCallFlags.NONE, timeout, None, finish)
 
     def on(self, signal, handler):
         """handler(*args) for VerifyStatus / EnrollStatus of our device."""
         self.handlers[signal] = handler
 
-    def _on_signal(self, _conn, _sender, path, _iface, signal, params):
-        if path == self.path and signal in self.handlers:
-            self.handlers[signal](*params.unpack())
+    def _on_signal(self, _conn, sender, path, _iface, signal, params):
+        if sender != self.owner or path != self.path or signal not in self.handlers:
+            return
+        if signal in ("VerifyStatus", "EnrollStatus") and params.get_type_string() != "(sb)":
+            return
+        self.handlers[signal](*params.unpack())

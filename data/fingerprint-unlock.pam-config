@@ -1,11 +1,11 @@
-Name: Fingerprint authentication (fingerprint-unlock: not on login and lock screens)
+Name: Fingerprint or password (fingerprint-unlock; not on login and lock screens)
 Default: yes
 Priority: 261
 Conflicts: fprintd
 Auth-Type: Primary
 Auth:
-	[success=1 default=ignore]	pam_succeed_if.so service in lightdm:gdm-password:sddm:cinnamon-screensaver:mate-screensaver:xfce4-screensaver:light-locker quiet
-	[success=end default=ignore]	pam_fprintd.so max-tries=3 timeout=10
+	[success=1 default=ignore]	pam_succeed_if.so service in login:lightdm:gdm-password:sddm:cinnamon-screensaver:mate-screensaver:xfce4-screensaver quiet
+	[success=end default=ignore]	pam_fingerprint_unlock.so
 Auth-Initial:
-	[success=1 default=ignore]	pam_succeed_if.so service in lightdm:gdm-password:sddm:cinnamon-screensaver:mate-screensaver:xfce4-screensaver:light-locker quiet
-	[success=end default=ignore]	pam_fprintd.so max-tries=3 timeout=10
+	[success=1 default=ignore]	pam_succeed_if.so service in login:lightdm:gdm-password:sddm:cinnamon-screensaver:mate-screensaver:xfce4-screensaver quiet
+	[success=end default=ignore]	pam_fingerprint_unlock.so

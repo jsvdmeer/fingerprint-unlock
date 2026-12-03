@@ -1,0 +1,8 @@
+#!/bin/sh
+# fingerprint-unlock: after resume, restart fprintd if it is running. USB
+# fingerprint sensors are reset during suspend, and fprintd can otherwise keep
+# the sensor marked as open ("The device has already been opened") until it
+# is restarted.
+case "$1" in
+    post) systemctl try-restart fprintd.service >/dev/null 2>&1 || true ;;
+esac

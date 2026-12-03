@@ -1,11 +1,27 @@
 #!/bin/sh
 set -e
-if [ "$1" = "configure" ]; then
-    # Our PAM profile replaces fprintd's (Conflicts: fprintd): fingerprint for
-    # sudo and other prompts, but not on login and lock screens.
+STATE=/var/lib/fingerprint-unlock
+
+case "$1" in
+configure)
+    if [ -z "$2" ]; then
+        # First installation: our PAM profile takes over from fprintd's
+        # (it uses the fingerprint for sudo and other prompts, but not on login
+        # and lock screens). Disable fprintd's profile quietly instead of letting
+        # pam-auth-update complain about the conflict, and remember it so it can
+        # be switched back on when this package is removed.
+        if [ -e /usr/share/pam-configs/fprintd ] &&
+           grep -qs pam_fprintd /etc/pam.d/common-auth; then
+            mkdir -p "$STATE"
+            touch "$STATE/fprintd-was-enabled"
+            pam-auth-update --package --disable fprintd
+        fi
+    fi
     pam-auth-update --package
-    # Start the lock screen helper for every user (each user can switch it off
-    # in the app).
-    systemctl --global enable fingerprint-unlock-daemon.service >/dev/null 2>&1 || true
-fi
+    ;;
+abort-remove|abort-deconfigure|abort-upgrade)
+    pam-auth-update --package
+    ;;
+esac
+
 #DEBHELPER#

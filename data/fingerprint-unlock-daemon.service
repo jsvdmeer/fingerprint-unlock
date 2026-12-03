@@ -2,6 +2,8 @@
 Description=Unlock the screen locker with a fingerprint
 Documentation=https://github.com/jsvdmeer/fingerprint-unlock
 After=dbus.socket
+# Only for people, not for display manager and other system accounts.
+ConditionUser=!@system
 
 [Service]
 ExecStart=/usr/bin/fingerprint-unlock-daemon

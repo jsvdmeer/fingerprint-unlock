@@ -51,7 +51,6 @@ INTROSPECTION = """
 """
 # States: off, listening, scanning (finger on the sensor), match, no-match, retry.
 
-UNLOCK_DELAY_MS = 700   # let the "recognized" animation show before unlocking
 RETRY_MIN_MS = 2000
 RETRY_MAX_MS = 30000
 RESTART_MS = 300
@@ -350,12 +349,17 @@ class Daemon:
             return
         dbg("verify:", result, "done" if done else "")
         if result == "verify-match":
-            # Show "recognized" for a moment, then unlock.
+            # Show "recognized" for a moment (if wanted), then unlock.
             self.unlocking = True
             self.stop()
             self.wake_locker()
             self.set_state("match")
-            GLib.timeout_add(UNLOCK_DELAY_MS, self.unlock)
+            # The pause is a setting (Settings > Lock screen in the app).
+            delay = settings.result_delay_ms(self.settings)
+            if delay:
+                GLib.timeout_add(delay, self.unlock)
+            else:
+                self.unlock()
             return
         if result == "verify-no-match":
             self.set_state("no-match")

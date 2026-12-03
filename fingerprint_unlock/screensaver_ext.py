@@ -52,6 +52,7 @@ def _make_indicator_class():
             self.state_since = time.monotonic()
             self.hold_until = 0.0
             self.tick_id = 0
+            self.match_time = 0.45   # seconds for the "recognized" animation
 
             self.area = Gtk.DrawingArea()
             self.area.set_size_request(self.SIZE, self.SIZE)
@@ -111,6 +112,10 @@ def _make_indicator_class():
 
         def apply(self, state):
             if state != self.shown_state:
+                if state == "match":
+                    # Finish the animation within the pause before unlocking.
+                    delay = settings.result_delay_ms() / 1000.0
+                    self.match_time = max(0.2, min(0.45, delay or 0.2))
                 self.shown_state = state
                 self.state_since = time.monotonic()
                 if state in ("no-match", "retry"):
@@ -154,7 +159,7 @@ def _make_indicator_class():
                     glow = max(0.0, 1.0 - abs(pos - wave) * 4)
                     color, alpha = blue, 0.35 + 0.65 * glow
                 elif state == "match":
-                    filled = pos <= min(1.0, t / 0.3)
+                    filled = pos <= min(1.0, t / (self.match_time * 0.6))
                     color, alpha = (green, 1.0) if filled else (base, 0.3)
                 elif state in ("no-match", "retry"):
                     color, alpha = red, 0.9
@@ -171,9 +176,10 @@ def _make_indicator_class():
                 cr.arc(0, 0, r, start + 0.3, start + 2 * math.pi - 0.3)
                 cr.restore()
                 cr.stroke()
-            if state == "match" and t > 0.25:
-                # Draw the check mark in over 0.2 s.
-                p = min(1.0, (t - 0.25) / 0.2)
+            check_start = self.match_time * 0.5
+            if state == "match" and t > check_start:
+                # Draw the check mark in over the rest of the animation.
+                p = min(1.0, (t - check_start) / (self.match_time - check_start))
                 s = min(w, h) / 76.0
                 pts = [(cx - 16 * s, cy + 1 * s), (cx - 4 * s, cy + 13 * s), (cx + 18 * s, cy - 12 * s)]
                 cr.set_source_rgba(1, 1, 1, 1)

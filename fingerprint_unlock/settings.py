@@ -17,7 +17,8 @@ TRIM_AT_BYTES = 256 * 1024
 
 DEFAULTS = {
     "general": {"language": "system"},
-    "lockscreen": {"enabled": "true"},
+    # result_delay: how long "recognized" shows before the screen unlocks.
+    "lockscreen": {"enabled": "true", "result_delay": "short"},
     # The attempt log is only kept while diagnostics are switched on.
     "diagnostics": {"enabled": "false", "log_attempts": "true", "debug": "false"},
 }
@@ -89,6 +90,14 @@ class Settings:
             except OSError:
                 pass
             raise
+
+
+RESULT_DELAYS_MS = {"off": 0, "short": 350, "normal": 700}
+
+
+def result_delay_ms(s=None):
+    s = s or Settings()
+    return RESULT_DELAYS_MS.get(s.get("lockscreen", "result_delay"), RESULT_DELAYS_MS["short"])
 
 
 def logging_enabled():

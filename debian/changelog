@@ -1,3 +1,11 @@
+fingerprint-unlock (0.3.1) noble; urgency=medium
+
+  * Setting for the pause between "recognized" and unlocking (no pause,
+    short 0.35 s (default), normal 0.7 s); the lock screen animation fits
+    in the chosen pause.
+
+ -- jvdm <jvdm@users.noreply.github.com>  Wed, 02 Dec 2026 22:58:37 -0500
+
 fingerprint-unlock (0.3.0) noble; urgency=medium
 
   * Lock screen indicator for Cinnamon: animated fingerprint with

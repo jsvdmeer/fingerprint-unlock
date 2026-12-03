@@ -24,6 +24,14 @@ class SettingsTest(unittest.TestCase):
         s.set("lockscreen", "enabled", False)
         self.assertFalse(settings.Settings().get_bool("lockscreen", "enabled"))
 
+    def test_result_delay(self):
+        s = settings.Settings()
+        self.assertEqual(settings.result_delay_ms(s), 350)
+        s.set("lockscreen", "result_delay", "off")
+        self.assertEqual(settings.result_delay_ms(), 0)
+        s.set("lockscreen", "result_delay", "rubbish")
+        self.assertEqual(settings.result_delay_ms(), 350)
+
     def test_attempt_log(self):
         settings.Settings().set("diagnostics", "enabled", True)
         settings.log_attempt("test", "verify-match", "x")

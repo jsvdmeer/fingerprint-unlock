@@ -326,6 +326,21 @@ class Window(Gtk.ApplicationWindow):
         self.unlock_switch.connect("notify::active", self.on_unlock_toggled)
         row.pack_start(self.unlock_switch, False, False, 0)
         box.pack_start(row, False, False, 0)
+        row = Gtk.Box(spacing=12)
+        label = Gtk.Label.new_with_mnemonic(_("Show the _result before unlocking:"))
+        label.set_xalign(0)
+        self.delay_combo = Gtk.ComboBoxText()
+        self.delay_combo.append("off", _("No pause"))
+        self.delay_combo.append("short", _("Short (0.35 s)"))
+        self.delay_combo.append("normal", _("Normal (0.7 s)"))
+        if not self.delay_combo.set_active_id(self.settings.get("lockscreen", "result_delay")):
+            self.delay_combo.set_active_id("short")
+        self.delay_combo.connect("changed", lambda c: self.settings.set(
+            "lockscreen", "result_delay", c.get_active_id()))
+        label.set_mnemonic_widget(self.delay_combo)
+        row.pack_start(label, False, False, 0)
+        row.pack_start(self.delay_combo, False, False, 0)
+        box.pack_start(row, False, False, 0)
         self.daemon_label = dim("")
         self.daemon_label.set_no_show_all(True)
         box.pack_start(self.daemon_label, False, False, 0)
@@ -551,7 +566,7 @@ class Window(Gtk.ApplicationWindow):
         self.finger_combo.set_sensitive(usable)
         self.enroll_stop.set_sensitive(busy == "enroll")
         for w in (self.series_genuine, self.series_impostor, self.series_count,
-                  self.unlock_switch):
+                  self.unlock_switch, self.delay_combo):
             w.set_sensitive(idle)
         for b in getattr(self, "delete_buttons", []):
             b.set_sensitive(idle)

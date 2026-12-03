@@ -3,16 +3,16 @@
 [![CI](https://github.com/jsvdmeer/fingerprint-unlock/actions/workflows/ci.yml/badge.svg)](https://github.com/jsvdmeer/fingerprint-unlock/actions/workflows/ci.yml)
 [![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0%2B-blue)](LICENSE)
 
-Fingerprint login that just works on Linux Mint and Ubuntu.
+Fingerprint login for Linux Mint and Ubuntu.
 
 ## Features
 
-- **Lock screen**: unlock with your finger right after locking, no need to move the mouse first.
-- **sudo and password dialogs**: use your finger or type your password, whichever you like. No time limit.
-- **App**: enroll with step-by-step guidance, test recognition, manage fingers.
-- **Lock screen indicator** (Cinnamon): an animated fingerprint shows when your finger is read and recognized.
-- **Diagnostics**: test series and a shareable report, to help support more sensors.
-- English and Dutch, following the system language.
+- Unlock the lock screen with your finger
+- Finger or password for sudo and password dialogs
+- App to enroll, test and manage fingers
+- Animated fingerprint on the Cinnamon lock screen
+- Diagnostics: test series and a shareable report
+- English and Dutch
 
 ## Install
 
@@ -23,9 +23,9 @@ sudo add-apt-repository ppa:jsvdmeer/fingerprint
 sudo apt install fingerprint-unlock
 ```
 
-Log out and back in, then open **Fingerprint** from the menu to enroll a finger.
+Log out and back in. Open **Fingerprint** to enroll a finger.
 
-Goodix 53xd sensor (`27c6:538d`)? Also install the patched libfprint from the same PPA:
+Goodix 53xd (`27c6:538d`):
 
 ```bash
 sudo apt install libfprint-2-2
@@ -43,8 +43,8 @@ sudo apt install ../fingerprint-unlock_*.deb
 
 ## More
 
-- [How it works](docs/details.md): PAM, lock screens, TOD drivers, privacy
-- [Contributing](CONTRIBUTING.md): report your sensor, translations, development
+- [Details](docs/details.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## License
 
